@@ -89,8 +89,7 @@
       a.classList.toggle("active", target === currentId);
     });
   }
-  window.addEventListener("scroll", updateActiveNav, { passive: true });
-  updateActiveNav();
+  // Scroll-Spy entfällt: magic.js steuert die Tabs
 
   const heroManaRow = document.getElementById("heroManaRow");
   if (heroManaRow) {

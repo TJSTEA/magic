@@ -1305,6 +1305,166 @@ const KEYWORDS = [
       de: "Da es kein Kampfschaden ist, wirken Erstschlag und Trampelschaden beim Kämpfen NICHT. Todesberührung und Lebensverknüpfung hingegen schon!",
       en: "Because it isn’t combat damage, First Strike and Trample don’t apply — but Deathtouch and Lifelink still do!"
     }
+  },
+  {
+    "de": "Erdbändigen (Earthbend)",
+    "en": "Earthbend",
+    "category": {
+      "de": "Collabs & Sonderkeywords",
+      "en": "Collabs & Special Keywords"
+    },
+    "desc": {
+      "de": "Wähle ein Land, das du kontrollierst. Es wird eine 0/0-Kreatur mit Eile, die weiterhin ein Land ist, und bekommt so viele +1/+1-Marker, wie die Erdbändigen-Zahl angibt. Stirbt oder wird das Land exiliert, kommt es getappt zu dir zurück (dann ohne Kreatur). (Avatar: The Last Airbender)",
+      "en": "Choose a land you control. It becomes a 0/0 creature with haste that's still a land, then gets +1/+1 counters equal to the earthbend number. If it dies or is exiled, it returns to the battlefield tapped (no longer a creature). (Avatar: The Last Airbender)"
+    },
+    "tip": {
+      "de": "Sicherer als normale Landkreaturen: Du verlierst das Land nicht dauerhaft, und dank Eile kann ein frisch gespieltes Land sofort angreifen.",
+      "en": "Safer than ordinary manlands: you don't lose the land for good, and haste lets a freshly played land attack right away."
+    }
+  },
+  {
+    "de": "Feuerbändigen (Firebending)",
+    "en": "Firebending",
+    "category": {
+      "de": "Collabs & Sonderkeywords",
+      "en": "Collabs & Special Keywords"
+    },
+    "desc": {
+      "de": "Immer mit einer Zahl. Greift diese Kreatur an, fügst du so viel rotes Mana hinzu. Das Mana bleibt bis zum Ende des Kampfes erhalten und verfällt danach. (Avatar: The Last Airbender)",
+      "en": "Always includes a number. Whenever this creature attacks, add that much red mana. You keep it through combat and lose it as combat ends. (Avatar: The Last Airbender)"
+    },
+    "tip": {
+      "de": "Du kannst das Mana im ganzen Kampf ausgeben, auch für Spontanzauber nach dem Blocken. In deiner zweiten Hauptphase ist es weg.",
+      "en": "You can spend it anywhere in combat, even on instants after blockers. It's gone by your second main phase."
+    }
+  },
+  {
+    "de": "Luftbändigen (Airbend)",
+    "en": "Airbend",
+    "category": {
+      "de": "Collabs & Sonderkeywords",
+      "en": "Collabs & Special Keywords"
+    },
+    "desc": {
+      "de": "Schlüsselwortaktion: Exiliere einen Permanent oder Zauber. Solange die Karte im Exil bleibt, darf ihr Besitzer sie für {2} statt ihrer Manakosten wirken. (Avatar: The Last Airbender)",
+      "en": "Keyword action: exile a permanent or spell. While it stays exiled, its owner may cast it for {2} rather than its mana cost. (Avatar: The Last Airbender)"
+    },
+    "tip": {
+      "de": "Marker verschwinden im Exil, Länder lassen sich nicht wirken. Bei Karten mit X musst du X = 0 wählen.",
+      "en": "Tokens cease to exist in exile and lands can't be cast. For cards with X in the cost, X must be 0."
+    }
+  },
+  {
+    "de": "Wasserbändigen (Waterbend)",
+    "en": "Waterbend",
+    "category": {
+      "de": "Collabs & Sonderkeywords",
+      "en": "Collabs & Special Keywords"
+    },
+    "desc": {
+      "de": "Ein Kostenbestandteil mit Manabetrag. Für jedes {1} darfst du stattdessen einen ungetappten Artefakt oder eine ungetappte Kreatur tappen, die du kontrollierst, auch eine, die erst in diesem Zug unter deine Kontrolle kam. (Avatar: The Last Airbender)",
+      "en": "A cost with an amount of mana. For each {1} you may tap an untapped artifact or creature you control instead, even one that came under your control this turn. (Avatar: The Last Airbender)"
+    },
+    "tip": {
+      "de": "Ein Permanent, der sich für denselben Effekt selbst tappen muss, kann nicht gleichzeitig die Waterbend-Kosten mitbezahlen.",
+      "en": "A permanent that must tap itself for the same ability can't also help pay its own waterbend cost."
+    }
+  },
+  {
+    "de": "Doctor's companion",
+    "en": "Doctor's companion",
+    "category": {
+      "de": "Collabs & Sonderkeywords",
+      "en": "Collabs & Special Keywords"
+    },
+    "desc": {
+      "de": "Eine Partner-Variante aus Doctor Who: Dein Commander-Deck darf einen Doctor und einen Doctor's companion als zwei Commander haben. (Doctor Who)",
+      "en": "A Partner variant from Doctor Who: your Commander deck may have a Doctor and a Doctor's companion as its two commanders. (Doctor Who)"
+    },
+    "tip": {
+      "de": "Nur im Commander-Format relevant.",
+      "en": "Only relevant in Commander."
+    }
+  },
+  {
+    "de": "Freerunning",
+    "en": "Freerunning",
+    "category": {
+      "de": "Collabs & Sonderkeywords",
+      "en": "Collabs & Special Keywords"
+    },
+    "desc": {
+      "de": "Alternative Kosten: Du darfst den Zauber für seine Freerunning-Kosten wirken, wenn in diesem Zug ein Assassine oder dein Commander Kampfschaden an einen Spieler zugefügt hat. (Assassin's Creed)",
+      "en": "Alternative cost: you may cast this spell for its freerunning cost if an Assassin or your commander dealt combat damage to a player this turn. (Assassin's Creed)"
+    },
+    "tip": {
+      "de": "Belohnt aggressives Spiel: Erst angreifen, dann günstig nachlegen.",
+      "en": "Rewards aggression: attack first, then cast it cheaply."
+    }
+  },
+  {
+    "de": "Job select",
+    "en": "Job select",
+    "category": {
+      "de": "Collabs & Sonderkeywords",
+      "en": "Collabs & Special Keywords"
+    },
+    "desc": {
+      "de": "Wenn diese Ausrüstung ins Spiel kommt, erschaffe einen 1/1 farblosen Held-Kreaturenmarker und lege sie an ihn an. (Final Fantasy)",
+      "en": "When this Equipment enters, create a 1/1 colorless Hero creature token, then attach this to it. (Final Fantasy)"
+    },
+    "tip": {
+      "de": "Die Ausrüstung bringt ihren Träger gleich mit, sie ist sofort einsatzbereit.",
+      "en": "The Equipment brings its own bearer, so it's ready to use right away."
+    }
+  },
+  {
+    "de": "Web-slinging",
+    "en": "Web-slinging",
+    "category": {
+      "de": "Collabs & Sonderkeywords",
+      "en": "Collabs & Special Keywords"
+    },
+    "desc": {
+      "de": "Alternative Kosten: Du darfst den Zauber für seine Web-slinging-Kosten wirken und zusätzlich eine getappte Kreatur, die du kontrollierst, auf die Hand ihres Besitzers zurückgeben. (Marvel's Spider-Man)",
+      "en": "Alternative cost: you may cast this spell for its web-slinging cost and return a tapped creature you control to its owner's hand. (Marvel's Spider-Man)"
+    },
+    "tip": {
+      "de": "Gut mit Kreaturen, die beim Ins-Spiel-Kommen etwas auslösen, denn du kannst sie wiederverwenden.",
+      "en": "Works well with enter-the-battlefield creatures, since you can reuse them."
+    }
+  },
+  {
+    "de": "Mayhem",
+    "en": "Mayhem",
+    "category": {
+      "de": "Collabs & Sonderkeywords",
+      "en": "Collabs & Special Keywords"
+    },
+    "desc": {
+      "de": "Du darfst diese Karte aus dem Friedhof für ihre Mayhem-Kosten wirken, wenn du sie in diesem Zug abgeworfen hast. Die üblichen Timing-Regeln gelten. (Marvel's Spider-Man)",
+      "en": "You may cast this card from your graveyard for its mayhem cost if you discarded it this turn. Timing rules still apply. (Marvel's Spider-Man)"
+    },
+    "tip": {
+      "de": "Abwerfen wird zum Vorteil: Plane Effekte ein, die dich Karten abwerfen lassen.",
+      "en": "Discarding becomes an upside: pair it with effects that make you discard."
+    }
+  },
+  {
+    "de": "More Than Meets the Eye",
+    "en": "More Than Meets the Eye",
+    "category": {
+      "de": "Collabs & Sonderkeywords",
+      "en": "Collabs & Special Keywords"
+    },
+    "desc": {
+      "de": "Du darfst diese doppelseitige Karte für die angegebenen Kosten gewandelt (mit der Rückseite nach oben) wirken. (Transformers)",
+      "en": "You may cast this double-faced card converted (back face up) for the listed cost. (Transformers)"
+    },
+    "tip": {
+      "de": "So kommt die zweite Seite direkt ins Spiel, ohne den Umweg über die Vorderseite.",
+      "en": "Puts the second face onto the battlefield directly, skipping the front face."
+    }
   }
 ];
 
