@@ -421,7 +421,7 @@
       names,
       nameWords,
       cats: norm(`${cat.de} ${cat.en}`),
-      text: norm(`${kw.desc.de} ${kw.desc.en} ${kw.tip.de} ${kw.tip.en}`)
+      text: norm(`${kw.desc.de} ${kw.desc.en}${kw.tip ? ` ${kw.tip.de} ${kw.tip.en}` : ""}`)
     };
   });
 
@@ -442,7 +442,10 @@
 
   function searchKeywords(query, catKey) {
     const tokens = norm(query).split(/\s+/).filter(Boolean);
-    const pool = searchIndex.filter((e) => catKey === "ALL" || e.kw.cat === catKey);
+    // Ohne Suche und ohne Kategorie zeigt die Startansicht nur das Grundwissen (es sei denn „Alle anzeigen“)
+    const pool = searchIndex.filter((e) =>
+      catKey === "ALL" ? tokens.length > 0 || showAll || e.kw.core : e.kw.cat === catKey
+    );
     if (tokens.length === 0) return pool.map((e) => e.kw);
     const scored = [];
     for (const entry of pool) {
@@ -462,6 +465,7 @@
   const categoryKeys = ["ALL", ...KEYWORD_CATEGORY_ORDER.filter((k) => KEYWORDS.some((kw) => kw.cat === k))];
   let activeCategoryKey = "ALL";
   let searchQuery = "";
+  let showAll = false;
 
   function getCategoryLabel(catKey) {
     if (catKey === "ALL") return ui().allCategory;
@@ -478,11 +482,15 @@
 
   function renderKeywordFilters() {
     if (!keywordFilters) return;
+    const t = ui();
     keywordFilters.innerHTML = categoryKeys.map((key) => `
       <button type="button" class="chip ${key === activeCategoryKey ? "active" : ""}" data-cat-key="${escapeHtml(key)}" aria-pressed="${key === activeCategoryKey}">
         ${escapeHtml(getCategoryLabel(key))}
       </button>
-    `).join("");
+    `).join("") + `
+      <button type="button" class="chip chip-toggle" id="kwShowAllBtn" aria-pressed="${showAll}">
+        ${escapeHtml(showAll ? t.kwShowCore : t.kwShowAll(KEYWORDS.length))}
+      </button>`;
   }
 
   function renderKeywords() {
@@ -526,10 +534,11 @@
             <span class="kw-badges">
               <span class="kw-cat">${escapeHtml(pick(KEYWORD_CATEGORIES[kw.cat]))}</span>
               <span class="kw-type kw-type-${escapeHtml(kw.type)}">${escapeHtml(typeLabel(kw.type))}</span>
+              ${kw.rule ? `<span class="kw-rule">${escapeHtml(texts.kwRule)} ${escapeHtml(kw.rule)}</span>` : ""}
             </span>
           </div>
           <p class="kw-desc">${escapeHtml(pick(kw.desc))}</p>
-          <div class="kw-tip"><strong>${escapeHtml(texts.tipPrefix)}</strong> ${escapeHtml(pick(kw.tip))}</div>
+          ${kw.tip ? `<div class="kw-tip"><strong>${escapeHtml(texts.tipPrefix)}</strong> ${escapeHtml(pick(kw.tip))}</div>` : ""}
         </article>
       `;
     }).join("");
@@ -537,6 +546,15 @@
 
   if (keywordFilters) {
     keywordFilters.addEventListener("click", (e) => {
+      if (e.target.closest("#kwShowAllBtn")) {
+        showAll = !showAll;
+        activeCategoryKey = "ALL";
+        renderKeywordFilters();
+        renderKeywords();
+        const again = document.getElementById("kwShowAllBtn");
+        if (again) again.focus();
+        return;
+      }
       const btn = e.target.closest("[data-cat-key]");
       if (!btn) return;
       activeCategoryKey = btn.dataset.catKey;

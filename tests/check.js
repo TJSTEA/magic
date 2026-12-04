@@ -72,7 +72,14 @@ const ok = (msg) => console.log("✓ " + msg);
   D.KEYWORDS.forEach((k, i) => {
     const id = `#${i + 1} ${k.en}`;
     for (const f of ["de", "en"]) if (!k[f]) fail(`${id}: Name ${f} fehlt`);
-    for (const f of ["desc", "tip"]) for (const l of ["de", "en"]) if (!k[f] || !k[f][l] || k[f][l].length < 10) fail(`${id}: ${f}.${l} fehlt/zu kurz`);
+    for (const l of ["de", "en"]) if (!k.desc || !k.desc[l] || k.desc[l].length < 10) fail(`${id}: desc.${l} fehlt/zu kurz`);
+    if (typeof k.core !== "boolean") fail(`${id}: core (true/false) fehlt`);
+    if (k.core) {
+      for (const l of ["de", "en"]) if (!k.tip || !k.tip[l] || k.tip[l].length < 10) fail(`${id}: Praxis-Tipp ${l} fehlt (Grundwissen)`);
+    } else {
+      if (k.tip !== null) fail(`${id}: Register-Eintrag sollte tip: null haben`);
+      if (!/^(70[12]\.\d+|207\.2c)$/.test(k.rule || "")) fail(`${id}: Register-Eintrag ohne gültige Regelnummer`);
+    }
     if (!D.KEYWORD_CATEGORIES[k.cat]) fail(`${id}: unbekannte Kategorie ${k.cat}`);
     if (!types.has(k.type)) fail(`${id}: unbekannter Typ ${k.type}`);
     if (!Array.isArray(k.alias)) fail(`${id}: alias muss ein Array sein`);
@@ -83,7 +90,16 @@ const ok = (msg) => console.log("✓ " + msg);
   const order = D.KEYWORD_CATEGORY_ORDER;
   for (const c of order) if (!D.KEYWORD_CATEGORIES[c]) fail(`Kategorie-Reihenfolge enthält unbekannte ${c}`);
   for (const c of Object.keys(D.KEYWORD_CATEGORIES)) if (!order.includes(c)) fail(`Kategorie ${c} fehlt in der Reihenfolge`);
-  if (failures === before) ok(`Keywords: ${D.KEYWORDS.length} Einträge vollständig (DE/EN, Kategorie, Typ)`);
+  // Vollständigkeit gegen die Comprehensive Rules (6. Nov. 2026): 195 Fähigkeiten, 71 Aktionen, 66 Fähigkeitswörter
+  const rules = new Set(D.KEYWORDS.filter((k) => k.rule && k.rule !== "207.2c").map((k) => k.rule));
+  const kw702 = [...rules].filter((r) => r.startsWith("702.")).length;
+  const kw701 = [...rules].filter((r) => r.startsWith("701.")).length;
+  const aw = D.KEYWORDS.filter((k) => k.type === "abilityword").length;
+  if (kw702 !== 195) fail(`Schlüsselwortfähigkeiten: ${kw702} statt 195`);
+  if (kw701 !== 71) fail(`Schlüsselwortaktionen: ${kw701} statt 71`);
+  if (aw !== 66) fail(`Fähigkeitswörter: ${aw} statt 66`);
+  if (!D.KEYWORDS.some((k) => k.en === "Populate" && k.de === "Bevölkern")) fail("Populate/Bevölkern fehlt");
+  if (failures === before) ok(`Keywords: ${D.KEYWORDS.length} Einträge vollständig – 195 Fähigkeiten, 71 Aktionen, 66 Fähigkeitswörter laut CR`);
 }
 
 // 5. Deck-Presets und Kategorien

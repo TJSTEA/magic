@@ -990,6 +990,8 @@ p a, li a { color: var(--red-bright); text-decoration: underline; text-underline
 }
 
 .input-wrap input:focus { border-color: var(--red-bright); }
+/* Nativen (blauen) Lösch-Button von Suchfeldern ausblenden – das Lexikon hat ein eigenes ✕ */
+input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
 .clear-btn { position: absolute; right: 0.75rem; background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.95rem; padding: 0.3rem; }
 .clear-btn:hover { color: var(--text-main); }
 .result-counter { font-size: 0.9rem; color: var(--red-bright); font-weight: 600; white-space: nowrap; }
@@ -1020,6 +1022,8 @@ p a, li a { color: var(--red-bright); text-decoration: underline; text-underline
 .kw-type { font-size: 0.68rem; padding: 0.15rem 0.5rem; border-radius: 999px; border: 1px solid var(--border-subtle); color: var(--text-muted); text-align: right; }
 .kw-type-action { border-color: rgba(201, 164, 92, 0.45); color: var(--bronze-bright); }
 .kw-type-term, .kw-type-abilityword { border-style: dashed; }
+.kw-rule { font-size: 0.66rem; color: var(--text-dim); letter-spacing: 0.04em; text-align: right; }
+.chip-toggle { border-style: dashed; border-color: var(--border); color: var(--red-bright); }
 .kw-desc { font-size: 0.91rem; color: var(--text-muted); }
 .kw-tip { margin-top: auto; padding-top: 0.55rem; border-top: 1px solid var(--border-subtle); font-size: 0.83rem; color: #d3c3be; }
 .kw-tip strong { color: var(--red-bright); }
