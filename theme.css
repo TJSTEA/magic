@@ -1,0 +1,69 @@
+/* Mythisches Theme in Rot-Schwarz — liegt über styles.css.
+   Bewusst OHNE Maus-Effekte: keine Hover-Leuchtränder, kein Kippen/Skalieren, kein Glanz-Sweep,
+   keine Mauszeiger-Spur. Interaktive Elemente wechseln beim Hover höchstens die Farbe (styles.css). */
+:root{--acc:#d6322e;--radius-sm:3px;--radius-md:4px;--radius-lg:6px}
+html{font-size:112%}
+body{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;background:radial-gradient(ellipse at 50% -10%,#2b0a0f,var(--bg-base) 62%) fixed}
+h1,h2,h3,h4,.brand-title,.btn,.main-nav a,.chip,.step-title,.hero-badge{font-family:Cinzel,Georgia,serif}
+.section-tag,.panel-kicker,.brand-sub{font-family:'Cormorant Garamond',serif;font-style:italic;text-transform:none;letter-spacing:.03em}
+.arcane-grid{display:none}
+.orb{animation:drift 26s ease-in-out infinite alternate}.orb-b{animation-duration:32s}.orb-c{animation-duration:38s}
+@keyframes drift{to{transform:translate(70px,-50px) scale(1.18)}}
+#embers{position:fixed;inset:0;z-index:-1;pointer-events:none}
+
+/* Tabs (Seiten) */
+.page{display:none;min-height:72vh}.page.on{display:block}
+.site-header{background:linear-gradient(#1a0709,#0b0405);border-bottom:1px solid var(--border)}
+.brand-title{white-space:nowrap}
+.main-nav{flex-wrap:nowrap}
+.main-nav a{font-size:.78rem;letter-spacing:.05em;border-radius:0;position:relative;white-space:nowrap;padding:.42rem .62rem}
+.main-nav a::after{content:"";position:absolute;left:12%;right:12%;bottom:2px;height:2px;background:var(--acc);box-shadow:0 0 12px var(--acc);transform:scaleX(0)}
+.main-nav a.active::after{transform:scaleX(1)}
+.main-nav a.active{color:var(--red-bright);background:none;box-shadow:none}
+.main-nav a:hover:not(.active){background:none;color:var(--text-main)}
+@media(max-width:1280px){.brand-sub{display:none}}
+
+/* Rahmen, Karten, Buttons */
+.mtg-frame{background:linear-gradient(160deg,rgba(40,14,19,.94),rgba(13,6,8,.97));border:1px solid var(--border);box-shadow:inset 0 0 0 4px #0b0405,inset 0 0 0 5px rgba(201,164,92,.3),var(--shadow)}
+.info-card,.keyword-card,.tip-card,.type-card{border-radius:4px;border-color:rgba(200,48,44,.3)}
+.section-head h2,.showcase-title{color:var(--text-main);text-shadow:0 0 28px color-mix(in srgb,var(--acc) 55%,transparent)}
+.btn{border-radius:3px;letter-spacing:.06em}
+.chip{border-radius:3px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input[type=search]{font-family:inherit;font-size:1.05rem}
+
+/* Schaukasten (Slideshow) */
+.showcase-wrap{margin-top:4rem;padding-bottom:3rem}.showcase-title{text-align:center;margin-bottom:1.4rem}
+#showcase{position:relative;height:min(78vh,720px);overflow:hidden;border:1px solid var(--border);border-radius:4px;display:grid;place-items:center;box-shadow:0 0 60px -20px var(--acc);background:#0b0405}
+#sbg{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(24px) brightness(.4)}
+#scard{position:relative;height:84%;aspect-ratio:488/680}
+#scard img{position:absolute;inset:0;width:100%;height:100%;border-radius:5%;box-shadow:0 0 70px #000;cursor:pointer}
+#stitle{position:absolute;bottom:14px;left:0;right:0;text-align:center;font:700 1.4rem Cinzel,serif;color:var(--text-main);text-shadow:0 2px 10px #000}
+.arr{position:absolute;top:50%;z-index:2;font-size:1.5rem;padding:.7rem 1rem;transform:translateY(-50%)}#sp{left:14px}#sn{right:14px}
+
+/* Kartenregister: Karten sind Buttons, ohne Hover-Verhalten */
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:24px;margin-top:2rem}
+.scry{position:relative;display:block;width:100%;aspect-ratio:488/680;padding:0;border:0;background:none;border-radius:5%;cursor:pointer;box-shadow:0 14px 30px #000a}
+.scry img{width:100%;height:100%;border-radius:5%;display:block;background:#1b0b0e}
+.more-row{text-align:center;margin-top:2rem}.msg{grid-column:1/-1;text-align:center;font-style:italic;opacity:.85;padding:2rem 0}
+#modal{position:fixed;inset:0;z-index:300;background:#000c;display:none;place-items:center;padding:16px;backdrop-filter:blur(6px)}#modal.open{display:grid}
+.box{display:flex;gap:28px;max-width:880px;max-height:92vh;overflow:auto;padding:26px;border-radius:5px}.box img{width:min(340px,40vw);border-radius:5%;align-self:flex-start}
+.box h3{font-size:1.7rem;color:var(--text-main)}.box .meta{font-style:italic;opacity:.8;margin-bottom:1rem}
+.modal-actions{display:flex;gap:.6rem;margin-top:1.2rem;flex-wrap:wrap}
+@media(max-width:640px){.box{flex-direction:column}.box img{width:70%;margin:auto}}
+
+/* ===== Mystik-Schicht ===== */
+html::after{content:"";position:fixed;inset:0;z-index:399;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 50%,rgba(0,0,0,.7))}
+body::after{content:"";position:fixed;inset:0;z-index:400;pointer-events:none;opacity:.09;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#circle{position:fixed;left:50%;top:50%;width:min(130vmin,1100px);color:var(--acc);opacity:.15;z-index:-1;pointer-events:none;transform:translate(-50%,-50%);animation:ring-spin 260s linear infinite}
+#circle circle,#circle polygon,#circle line{stroke-dasharray:1;stroke-dashoffset:1;animation:ring-draw 3.2s ease-in-out forwards}
+@keyframes ring-spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes ring-draw{to{stroke-dashoffset:0}}
+.ch{display:inline-block}
+.text-ember{background:linear-gradient(100deg,#c4201f,#ff9a7a 40%,#fff0e6 50%,#e0413a 60%,#c4201f);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s linear infinite}
+@keyframes shine{to{background-position:-200% 0}}
+.section-head h2::after,.showcase-title::after{content:"";display:block;height:14px;margin:.6rem auto 0;width:min(340px,70%);background:linear-gradient(90deg,transparent,var(--acc),transparent) center/100% 1px no-repeat,conic-gradient(from 45deg,var(--acc) 25%,transparent 0) center/9px 9px no-repeat}
+.section-head h2::after{margin-left:0}
+#scard::before{content:"";position:absolute;inset:-70%;z-index:-1;border-radius:50%;filter:blur(20px);background:conic-gradient(from 0deg,transparent,rgba(255,106,77,.3),transparent 18%,transparent 50%,rgba(201,48,44,.3),transparent 68%);animation:spin 22s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.orb,.text-ember,#scard::before,#circle{animation:none}#circle circle,#circle polygon,#circle line{animation:none;stroke-dashoffset:0}}

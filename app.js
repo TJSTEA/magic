@@ -1,6 +1,6 @@
 /* ============================================================
    MTG Kompendium — Zweisprachige interaktive Logik (DE / EN)
-   Abhängigkeiten: data.js, keywords.js, quiz.js (global)
+   Abhängigkeiten: data.js, keywords.js (global); Seitenwechsel/Tabs: magic.js
    ============================================================ */
 
 (function () {
@@ -74,26 +74,7 @@
     });
   }
 
-  const navLinks = Array.from(document.querySelectorAll(".main-nav a"));
-  const sections = navLinks
-    .map((a) => document.querySelector(a.getAttribute("href")))
-    .filter(Boolean);
-
-  function updateActiveNav() {
-    const scrollPos = window.scrollY + 140;
-    let currentId = "";
-    for (const sec of sections) {
-      if (sec.offsetTop <= scrollPos) currentId = sec.id;
-    }
-    navLinks.forEach((a) => {
-      const target = a.getAttribute("href").slice(1);
-      a.classList.toggle("active", target === currentId);
-      if (target === currentId) a.setAttribute("aria-current", "true");
-      else a.removeAttribute("aria-current");
-    });
-  }
-  window.addEventListener("scroll", updateActiveNav, { passive: true });
-  updateActiveNav();
+  // Aktiver Navigationspunkt und Seitenwechsel: siehe magic.js (Tabs)
 
   const heroManaRow = document.getElementById("heroManaRow");
   if (heroManaRow) {
@@ -590,8 +571,11 @@
     if (keywordSearch) keywordSearch.value = term;
     renderKeywordFilters();
     renderKeywords();
-    const targetSec = document.getElementById("schluesselwoerter");
-    if (targetSec) targetSec.scrollIntoView({ behavior: "smooth" });
+    if (typeof window.mtgGo === "function") window.mtgGo("schluesselwoerter");
+    else {
+      const targetSec = document.getElementById("schluesselwoerter");
+      if (targetSec) targetSec.scrollIntoView();
+    }
   }
 
   if (heroSearchBtn && heroSearchInput) {
@@ -819,124 +803,7 @@
   }
 
   // ------------------------------------------------------------
-  // 8. Quiz (Fragen- und Antwortreihenfolge werden bei jedem Durchgang gemischt)
-  // ------------------------------------------------------------
-  const quizBox = document.getElementById("quizBox");
-  let quizIndex = 0;
-  let quizScore = 0;
-  let answeredPos = null;
-  let quizOrder = [];
-  let optionPerms = {};
-
-  function shuffled(arr) {
-    const a = arr.slice();
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  }
-
-  function startQuiz() {
-    quizIndex = 0;
-    quizScore = 0;
-    answeredPos = null;
-    quizOrder = shuffled(QUIZ_QUESTIONS.map((_, i) => i));
-    optionPerms = {};
-    QUIZ_QUESTIONS.forEach((q, i) => {
-      optionPerms[i] = shuffled(q.options.de.map((_, k) => k));
-    });
-  }
-
-  function renderQuiz() {
-    if (!quizBox) return;
-    const texts = ui();
-    const total = QUIZ_QUESTIONS.length;
-
-    if (quizIndex >= total) {
-      const pct = Math.round((quizScore / total) * 100);
-      let verdict = texts.quizVerdictStart;
-      if (pct === 100) verdict = texts.quizVerdictPerf;
-      else if (pct >= 65) verdict = texts.quizVerdictGood;
-
-      quizBox.innerHTML = `
-        <span class="section-tag">${escapeHtml(texts.quizResultTag)}</span>
-        <h3>${escapeHtml(texts.quizScoreTitle(quizScore, total, pct))}</h3>
-        <p class="muted mb-sm">${escapeHtml(verdict)}</p>
-        <button type="button" class="btn btn-primary" id="quizRestartBtn">${escapeHtml(texts.quizRestart)}</button>
-      `;
-      return;
-    }
-
-    const qi = quizOrder[quizIndex];
-    const q = QUIZ_QUESTIONS[qi];
-    const perm = optionPerms[qi];
-    const options = pick(q.options);
-    const correctPos = perm.indexOf(q.correct);
-    const hasAnswered = answeredPos !== null;
-
-    quizBox.innerHTML = `
-      <div class="quiz-progress">
-        <span>${escapeHtml(texts.quizProgress(quizIndex + 1, total))}</span>
-        <span>${escapeHtml(texts.quizPoints)} <strong>${quizScore}</strong></span>
-      </div>
-      <h3 class="quiz-question">${escapeHtml(pick(q.question))}</h3>
-      <div class="quiz-options">
-        ${perm.map((origIdx, pos) => {
-          let cls = "quiz-opt";
-          if (hasAnswered) {
-            if (pos === correctPos) cls += " correct";
-            else if (pos === answeredPos) cls += " wrong";
-          }
-          return `
-            <button type="button" class="${cls}" data-opt-pos="${pos}" ${hasAnswered ? "disabled" : ""}>
-              ${escapeHtml(options[origIdx])}
-            </button>
-          `;
-        }).join("")}
-      </div>
-      ${hasAnswered ? `
-        <div class="quiz-explain" role="status">
-          <strong>${escapeHtml(answeredPos === correctPos ? texts.quizRight : texts.quizWrong)}</strong>
-          ${escapeHtml(pick(q.explanation))}
-        </div>
-      ` : ""}
-      <div class="quiz-actions">
-        <span class="muted quiz-hint">${escapeHtml(texts.quizChoosePrompt)}</span>
-        ${hasAnswered ? `<button type="button" class="btn btn-primary btn-sm" id="quizNextBtn">${escapeHtml(quizIndex === total - 1 ? texts.quizShowResult : texts.quizNext)}</button>` : ""}
-      </div>
-    `;
-
-    const next = document.getElementById("quizNextBtn");
-    if (next) next.focus();
-  }
-
-  if (quizBox) {
-    quizBox.addEventListener("click", (e) => {
-      const opt = e.target.closest("[data-opt-pos]");
-      if (opt && answeredPos === null) {
-        const qi = quizOrder[quizIndex];
-        const correctPos = optionPerms[qi].indexOf(QUIZ_QUESTIONS[qi].correct);
-        answeredPos = Number(opt.dataset.optPos);
-        if (answeredPos === correctPos) quizScore++;
-        renderQuiz();
-        return;
-      }
-      const btn = e.target.closest("button");
-      if (!btn) return;
-      if (btn.id === "quizNextBtn") {
-        quizIndex++;
-        answeredPos = null;
-        renderQuiz();
-      } else if (btn.id === "quizRestartBtn") {
-        startQuiz();
-        renderQuiz();
-      }
-    });
-  }
-
-  // ------------------------------------------------------------
-  // 9. Sprachumschalter
+  // 8. Sprachumschalter
   // ------------------------------------------------------------
   const langSwitch = document.getElementById("langSwitch");
 
@@ -990,7 +857,6 @@
     renderCommanderStaticLists();
     renderDeckPlanner();
     renderTipsAndTools();
-    renderQuiz();
   }
 
   if (langSwitch) {
@@ -1001,6 +867,5 @@
     });
   }
 
-  startQuiz();
   applyLanguage(currentLang);
 })();

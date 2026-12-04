@@ -14,8 +14,8 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
 const ctx = {};
 vm.createContext(ctx);
 vm.runInContext(
-  ["data.js", "keywords.js", "quiz.js"].map(read).join("\n") +
-    ";this.D={UI_STRINGS,MANA_COLORS,CARD_ANATOMY,CARD_TYPES,TURN_PHASES,KEYWORDS,KEYWORD_CATEGORIES,KEYWORD_CATEGORY_ORDER,COMMANDER_CATEGORIES,COMMANDER_PRESETS,BEGINNER_TIPS,QUIZ_QUESTIONS};",
+  ["data.js", "keywords.js"].map(read).join("\n") +
+    ";this.D={UI_STRINGS,MANA_COLORS,CARD_ANATOMY,CARD_TYPES,TURN_PHASES,KEYWORDS,KEYWORD_CATEGORIES,KEYWORD_CATEGORY_ORDER,COMMANDER_CATEGORIES,COMMANDER_PRESETS,BEGINNER_TIPS};",
   ctx
 );
 const D = ctx.D;
@@ -53,7 +53,8 @@ const ok = (msg) => console.log("✓ " + msg);
 
   // Ungenutzte Keys (HTML oder app.js)
   const app = read("app.js");
-  const unused = Object.keys(D.UI_STRINGS.de).filter((k) => !html.includes(`"${k}"`) && !new RegExp(`\\b${k}\\b`).test(app));
+  const magic = read("magic.js");
+  const unused = Object.keys(D.UI_STRINGS.de).filter((k) => !html.includes(`"${k}"`) && !new RegExp(`\\b${k}\\b`).test(app + magic));
   if (unused.length) fail("Ungenutzte UI-Keys: " + unused.join(", ")); else ok("Keine ungenutzten UI-Keys");
 }
 
@@ -102,21 +103,7 @@ const ok = (msg) => console.log("✓ " + msg);
   if (failures === before) ok("Presets summieren sich auf 100 Karten und liegen in den Slider-Grenzen");
 }
 
-// 6. Quiz
-{
-  const before = failures;
-  D.QUIZ_QUESTIONS.forEach((q, i) => {
-    for (const l of ["de", "en"]) {
-      if (!q.question[l] || !q.explanation[l]) fail(`Quiz #${i + 1}: Text ${l} fehlt`);
-      if (!Array.isArray(q.options[l]) || q.options[l].length !== 4) fail(`Quiz #${i + 1}: ${l} braucht genau 4 Optionen`);
-    }
-    if (q.options.de.length !== q.options.en.length) fail(`Quiz #${i + 1}: DE/EN Optionsanzahl verschieden`);
-    if (!(q.correct >= 0 && q.correct < q.options.de.length)) fail(`Quiz #${i + 1}: correct außerhalb`);
-  });
-  if (failures === before) ok(`Quiz: ${D.QUIZ_QUESTIONS.length} Fragen gültig`);
-}
-
-// 7. Phasen, Farben, Tipps: DE/EN vollständig
+// 6. Phasen, Farben, Tipps: DE/EN vollständig
 {
   const before = failures;
   const need = (obj, p) => {
@@ -135,10 +122,10 @@ const ok = (msg) => console.log("✓ " + msg);
   if (failures === before) ok("Phasen, Farben, Tipps, Kartentypen: DE und EN vollständig");
 }
 
-// 8. Veraltete/falsche Begriffe dürfen nicht zurückkehren
+// 7. Veraltete/falsche Begriffe dürfen nicht zurückkehren
 {
   const before = failures;
-  const all = ["data.js", "keywords.js", "quiz.js", "index.html"].map(read).join("\n");
+  const all = ["data.js", "keywords.js", "index.html", "magic.js", "app.js"].map(read).join("\n");
   const banned = [
     ["Elfen-Llanowar", "heißt „Llanowar-Elfen“"],
     ["Beginnphase", "offiziell „Startphase“"],
@@ -151,9 +138,59 @@ const ok = (msg) => console.log("✓ " + msg);
     const allowed = w === "Aufstacheln" ? 1 : 0; // einmal als Alias im Goad-Eintrag
     if (hits > allowed) fail(`„${w}“ kommt ${hits}× vor — ${why}`);
   }
-  if (/mouseover|mouseenter|mousemove/.test(read("app.js"))) fail("app.js enthält Maus-Ereignisse (mouseover/mouseenter/mousemove)");
-  if (/:hover[^{]*\{[^}]*transform/.test(read("styles.css"))) fail("styles.css enthält :hover mit transform");
-  if (failures === before) ok("Keine veralteten Begriffe und keine Maus-Bewegungseffekte");
+  if (failures === before) ok("Keine veralteten Begriffe");
+}
+
+// 8. Keine Maus-Effekte in IRGENDEINER Datei
+{
+  const before = failures;
+  for (const f of ["app.js", "magic.js"]) {
+    const src = read(f);
+    for (const ev of ["mouseover", "mouseenter", "mousemove", "mouseout", "mouseleave", "pointermove", "pointerover", "pointerenter", "pointerout", "pointerleave", "mousedown", "touchmove"]) {
+      if (new RegExp(`["'\\\`]${ev}["'\\\`]`).test(src)) fail(`${f}: Maus-/Zeiger-Ereignis „${ev}“`);
+    }
+    if (/--mx|--my|transformPerspective/.test(src)) fail(`${f}: Kipp-/Holo-Effekt-Reste`);
+  }
+  if (fs.existsSync(path.join(ROOT, "quiz.js"))) fail("quiz.js existiert noch");
+  const html = read("index.html");
+  if (/id="wand"|class="holo"/.test(html)) fail("index.html: Zauberstab-Canvas/Holo-Element vorhanden");
+  for (const f of ["styles.css", "theme.css"]) {
+    const css = read(f).replace(/\/\*[\s\S]*?\*\//g, "");
+    const rules = css.match(/[^{}]+\{[^{}]*\}/g) || [];
+    for (const r of rules) {
+      const sel = r.slice(0, r.indexOf("{"));
+      const body = r.slice(r.indexOf("{"));
+      if (/:hover/.test(sel) && /(transform|box-shadow|scale|translate|rotate|filter|animation|perspective)/.test(body)) fail(`${f}: Hover mit Bewegung/Leuchten: ${sel.trim()}`);
+      if (/:hover/.test(sel) && /::(before|after)/.test(sel)) fail(`${f}: Hover-Pseudo-Element: ${sel.trim()}`);
+    }
+    if (/perspective|preserve-3d|will-change\s*:\s*transform/.test(css)) fail(`${f}: 3D-Kipp-Reste (perspective/preserve-3d/will-change)`);
+  }
+  if (failures === before) ok("Keine Maus-/Hover-Bewegungseffekte, kein Quiz, kein Zauberstab");
+}
+
+// 9. Rot-Schwarz: keine Lila/Blau-Töne außer den echten Mana-Farben
+{
+  const before = failures;
+  const allowedFiles = { "styles.css": /pip-[ubc]|--mana-[ubc]|\.rarity|mock|\.holo-oval/, "data.js": /accent/ };
+  const hsl = (r, g, b) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; let h = 0, s = 0; if (mx !== mn) { const d = mx - mn; s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; } return [h, s, l]; };
+  for (const f of ["index.html", "styles.css", "theme.css", "magic.js", "favicon.svg"]) {
+    read(f).split("\n").forEach((line, i) => {
+      if (allowedFiles[f] && allowedFiles[f].test(line)) return;
+      const cols = [...line.matchAll(/#([0-9a-fA-F]{6})\b/g)].map((m) => { const n = parseInt(m[1], 16); return [m[0], n >> 16, (n >> 8) & 255, n & 255]; })
+        .concat([...line.matchAll(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/g)].map((m) => [m[0], +m[1], +m[2], +m[3]]));
+      for (const [name, r, g, b] of cols) {
+        const [h, s, l] = hsl(r, g, b);
+        if (h >= 190 && h <= 330 && s > 0.18 && l > 0.04 && l < 0.97) fail(`${f}:${i + 1} ${name} wirkt blau/lila`);
+      }
+    });
+  }
+  if (failures === before) ok("Farbpalette: keine Lila/Blau-Töne außerhalb der Mana-Symbole");
+}
+
+// 10. Startseite zeigt die richtige Anzahl
+{
+  const m = /id="keywordCountStat">(\d+)</.exec(read("index.html"));
+  if (!m || Number(m[1]) !== D.KEYWORDS.length) fail(`Statische Keyword-Anzahl (${m && m[1]}) ≠ ${D.KEYWORDS.length}`); else ok("Statische Keyword-Anzahl stimmt");
 }
 
 if (failures) {
