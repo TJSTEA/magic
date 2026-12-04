@@ -5,11 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MTG Kompendium — Magic: The Gathering Grundlagen, Keywords &amp; Commander</title>
   <meta name="description" content="Der vollständige zweisprachige Leitfaden (DE/EN) für Magic: The Gathering: Spielregeln, Zugablauf, Schlüsselwörter, Commander-Deckbau und Tipps für neue Spieler." />
+  <meta name="theme-color" content="#0a0506" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="MTG Kompendium — Magic: The Gathering Grundlagen, Keywords &amp; Commander" />
+  <meta property="og:description" content="Zweisprachiger Leitfaden (DE/EN) für Magic: The Gathering: Spielregeln, Zugablauf, Schlüsselwörter, Commander-Deckbau und Tipps für neue Spieler." />
+  <meta property="og:locale" content="de_DE" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Top WUBRG Mana Spectrum Strip -->
-  <div class="wubrg-bar" aria-hidden="true"></div>
+  <a class="skip-link" href="#main" data-i18n="skipLink">Zum Inhalt springen</a>
+  <noscript><div class="noscript-note" data-i18n="noscriptNote">Diese Seite benötigt JavaScript, um Lexikon, Planer und Quiz anzuzeigen.</div></noscript>
+
+  <!-- Top mana strip -->
+  <div class="mana-bar" aria-hidden="true"></div>
 
   <!-- Arcane Ambient Background -->
   <div class="ambient-bg" aria-hidden="true">
@@ -26,7 +35,7 @@
       <a href="#top" class="brand">
         <span class="brand-sigil" aria-hidden="true">
           <svg viewBox="0 0 36 36" width="24" height="24" fill="none">
-            <path d="M18 2L21.5 13L31 8L24.5 18L31 28L21.5 23L18 34L14.5 23L5 28L11.5 18L5 8L14.5 13L18 2Z" stroke="currentColor" stroke-width="1.8" fill="rgba(224,184,83,0.2)" stroke-linejoin="round"/>
+            <path d="M18 2L21.5 13L31 8L24.5 18L31 28L21.5 23L18 34L14.5 23L5 28L11.5 18L5 8L14.5 13L18 2Z" stroke="currentColor" stroke-width="1.8" fill="rgba(214,48,49,0.25)" stroke-linejoin="round"/>
             <circle cx="18" cy="18" r="3.2" fill="currentColor"/>
           </svg>
         </span>
@@ -36,7 +45,7 @@
         </div>
       </a>
 
-      <nav class="main-nav" id="mainNav" aria-label="Hauptnavigation">
+      <nav class="main-nav" id="mainNav" aria-label="Hauptnavigation" data-i18n-aria="ariaMainNav">
         <a href="#grundlagen" data-i18n="navBasics">Grundlagen</a>
         <a href="#zugablauf" data-i18n="navTurn">Zugablauf</a>
         <a href="#schluesselwoerter" data-i18n="navKeywords">Schlüsselwörter</a>
@@ -46,12 +55,12 @@
       </nav>
 
       <div class="header-controls">
-        <div class="lang-switch" id="langSwitch" role="group" aria-label="Sprache wählen / Language">
+        <div class="lang-switch" id="langSwitch" role="group" aria-label="Sprache wählen / Language" data-i18n-aria="ariaLang">
           <button type="button" class="lang-btn active" data-lang="de">DE</button>
           <button type="button" class="lang-btn" data-lang="en">EN</button>
         </div>
 
-        <button class="nav-toggle" id="navToggle" aria-label="Menü öffnen" aria-expanded="false">
+        <button class="nav-toggle" id="navToggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="mainNav" data-i18n-aria="ariaNavToggle">
           <span></span><span></span><span></span>
         </button>
       </div>
@@ -66,12 +75,8 @@
           <span class="spark-dot">✦</span>
           <span data-i18n="heroBadge">Für neue Planeswalker &amp; Commander-Fans</span>
         </div>
-        <h1 data-i18n-html="heroTitle">Alles, was du für <span class="text-gold">Magic: The Gathering</span> wissen musst</h1>
-        <p class="hero-lead" data-i18n-html="heroLead">
-          Von den 5 Farben des Manas über die exakten Zugphasen bis hin zum vollständigen
-          <strong>Schlüsselwort-Lexikon (Deutsch &amp; Englisch)</strong> und einem praxisnahen
-          <strong>Commander-Deckbau-Guide</strong>.
-        </p>
+        <h1 data-i18n-html="heroTitle">Alles, was du für <span class="text-ember">Magic: The Gathering</span> wissen musst</h1>
+        <p class="hero-lead" data-i18n-html="heroLead">Von den 5 Farben des Manas über die exakten Zugphasen bis hin zu einem durchsuchbaren <strong>Lexikon der wichtigsten Schlüsselwörter (Deutsch &amp; Englisch)</strong> und einem praxisnahen <strong>Commander-Deckbau-Guide</strong>.</p>
 
         <div class="hero-actions">
           <a href="#schluesselwoerter" class="btn btn-primary" data-i18n="heroCtaKeywords">Schlüsselwörter durchsuchen</a>
@@ -81,8 +86,8 @@
 
         <div class="hero-stats">
           <div class="stat-pill">
-            <strong id="keywordCountStat">36</strong>
-            <span data-i18n="statKeywords">Keywords (DE &amp; EN)</span>
+            <strong id="keywordCountStat">52</strong>
+            <span data-i18n="statKeywords">Begriffe (DE &amp; EN)</span>
           </div>
           <div class="stat-pill">
             <strong data-i18n="statColorsNum">5 Farben</strong>
@@ -109,13 +114,13 @@
             type="search"
             id="heroSearchInput"
             data-i18n-placeholder="heroSearchPlaceholder"
-            placeholder="z. B. Fliegen, Trample, Haste, Abwehr …"
-            aria-label="Schlüsselwort schnell suchen"
+            placeholder="z. B. Flugfähigkeit, Trample, Haste, Abwehr …"
+            aria-label="Schlüsselwort schnell suchen" data-i18n-aria="ariaHeroSearch"
           />
           <button type="button" id="heroSearchBtn" class="btn btn-primary btn-sm" data-i18n="searchBtn">Suchen</button>
         </div>
-        <div class="quick-tags" aria-label="Beliebte Suchen">
-          <button type="button" class="chip" data-quick-search="Fliegen">Fliegen / Flying</button>
+        <div class="quick-tags" role="group" aria-label="Beliebte Suchen" data-i18n-aria="ariaQuickTags">
+          <button type="button" class="chip" data-quick-search="Flugfähigkeit">Flugfähigkeit / Flying</button>
           <button type="button" class="chip" data-quick-search="Todesberührung">Todesberührung / Deathtouch</button>
           <button type="button" class="chip" data-quick-search="Trampelschaden">Trampelschaden / Trample</button>
           <button type="button" class="chip" data-quick-search="Abwehr">Abwehr / Ward</button>
@@ -125,25 +130,21 @@
 
         <div class="mini-rule-callout">
           <div class="callout-title" data-i18n="goldenRuleTitle">Die goldene Magic-Regel</div>
-          <p data-i18n-html="goldenRuleText">
-            <strong>Kartentext schlägt Grundregeln:</strong> Wenn auf einer Karte etwas steht, das den allgemeinen Spielregeln widerspricht (z. B. „Du hast kein maximales Handkartenlimit“), gilt immer die Karte.
-          </p>
+          <p data-i18n-html="goldenRuleText"><strong>Kartentext schlägt Grundregeln:</strong> Wenn auf einer Karte etwas steht, das den allgemeinen Spielregeln widerspricht (z. B. „Du hast kein maximales Handkartenlimit“), gilt immer die Karte.</p>
         </div>
         <div class="holo-stamp" aria-hidden="true"></div>
       </aside>
     </div>
   </section>
 
-  <main>
+  <main id="main">
     <!-- SECTION 1: GRUNDLAGEN -->
     <section id="grundlagen" class="section">
       <div class="container">
         <div class="section-head">
           <span class="section-tag" data-i18n="sec1Tag">Kapitel 1 · Das Fundament</span>
           <h2 data-i18n="sec1Title">Grundlagen, Farben &amp; Kartentypen</h2>
-          <p data-i18n-html="sec1Desc">
-            In Magic schlüpfst du in die Rolle eines <em>Planeswalkers</em> (Weltenwanderers). Du nutzt Länder, um magische Energie (<strong>Mana</strong>) zu erzeugen, und wirkst damit Kreaturen und Zaubersprüche, um die Lebenspunkte deiner Gegner auf <strong>0</strong> zu bringen.
-          </p>
+          <p data-i18n-html="sec1Desc">In Magic schlüpfst du in die Rolle eines <em>Planeswalkers</em> (Weltenwanderers). Du nutzt Länder, um magische Energie (<strong>Mana</strong>) zu erzeugen, und wirkst damit Kreaturen und Zaubersprüche, um die Lebenspunkte deiner Gegner auf <strong>0</strong> zu bringen.</p>
         </div>
 
         <!-- Goal & Win Conditions -->
@@ -151,23 +152,17 @@
           <article class="info-card mtg-frame-sm">
             <div class="icon-badge gold">♥</div>
             <h3 data-i18n="goal1Title">Startleben &amp; Sieg</h3>
-            <p data-i18n-html="goal1Text">
-              Im normalen 1-gegen-1 (z. B. Standard) startest du mit <strong>20 Lebenspunkten</strong> und mindestens <strong>60 Karten</strong>. Im beliebten Mehrspieler-Format <strong>Commander</strong> sind es <strong>40 Lebenspunkte</strong> und exakt <strong>100 Karten</strong>.
-            </p>
+            <p data-i18n-html="goal1Text">Im normalen 1-gegen-1 (z. B. Standard) startest du mit <strong>20 Lebenspunkten</strong> und mindestens <strong>60 Karten</strong>. Im beliebten Mehrspieler-Format <strong>Commander</strong> sind es <strong>40 Lebenspunkte</strong> und exakt <strong>100 Karten</strong>.</p>
           </article>
           <article class="info-card mtg-frame-sm">
             <div class="icon-badge blue">✦</div>
             <h3 data-i18n="goal2Title">Starthand &amp; Mulligan</h3>
-            <p data-i18n-html="goal2Text">
-              Zu Beginn zieht jeder <strong>7 Karten</strong>. Hast du zu wenige oder zu viele Länder (ideal sind 2–4 Länder), kannst du einen <strong>Mulligan</strong> nehmen: Hand zurückmischen, 7 neue ziehen und für jeden Mulligan 1 Karte unter die Bibliothek legen (London Mulligan).
-            </p>
+            <p data-i18n-html="goal2Text">Zu Beginn zieht jeder <strong>7 Karten</strong>. Hast du zu wenige oder zu viele Länder (ideal sind meist 2–4), kannst du einen <strong>Mulligan</strong> nehmen: Hand zurückmischen, 7 neue Karten ziehen und für jeden genommenen Mulligan 1 Karte unter die Bibliothek legen (London Mulligan). In Mehrspielerpartien wie Commander ist dein <strong>erster Mulligan gratis</strong> — dafür legst du dann keine Karte unter die Bibliothek.</p>
           </article>
           <article class="info-card mtg-frame-sm">
             <div class="icon-badge purple">⚡</div>
             <h3 data-i18n="goal3Title">Wie verliert man?</h3>
-            <p data-i18n-html="goal3Text">
-              Du verlierst, wenn deine Lebenspunkte auf <strong>0 oder weniger</strong> fallen, du eine Karte aus einer <strong>leeren Bibliothek</strong> ziehen musst, du <strong>10 Giftmarken (Poison Counters)</strong> hast oder im Commander <strong>21 Kampfschaden</strong> durch denselben Kommandeur erhältst.
-            </p>
+            <p data-i18n-html="goal3Text">Du verlierst, wenn deine Lebenspunkte auf <strong>0 oder weniger</strong> fallen, du eine Karte aus einer <strong>leeren Bibliothek</strong> ziehen musst, du <strong>10 Giftmarken (Poison Counters)</strong> hast oder im Commander <strong>21 Kampfschaden</strong> durch denselben Kommandeur erhältst.</p>
           </article>
         </div>
 
@@ -183,16 +178,14 @@
               <div class="color-wheel-wrap" id="colorWheel">
                 <!-- SVG pentagon lines + 5 mana nodes rendered by JS -->
               </div>
-              <p class="wheel-caption" data-i18n="wheelCaption">
-                Benachbarte Farben sind <strong>verbündet</strong> (ähnliche Ziele); gegenüberliegende Farben sind <strong>Gegensätze</strong>.
-              </p>
+              <p class="wheel-caption" data-i18n-html="wheelCaption">Jede Farbe hat <strong>zwei Verbündete</strong> (die Nachbarn im Fünfeck) und <strong>zwei Feinde</strong> (die nicht benachbarten Farben). Die gestrichelten Linien verbinden die Feinde.</p>
             </div>
 
             <div>
-              <div class="mana-selector" id="manaSelector" role="tablist" aria-label="Magic Farben auswählen">
+              <div class="mana-selector" id="manaSelector" role="tablist" aria-label="Magic-Farben auswählen" data-i18n-aria="ariaManaTabs">
                 <!-- Rendered by JS -->
               </div>
-              <div class="mana-detail card-surface mtg-frame" id="manaDetail" role="tabpanel">
+              <div class="mana-detail card-surface mtg-frame" id="manaDetail" role="tabpanel" aria-live="polite">
                 <!-- Rendered by JS -->
               </div>
             </div>
@@ -203,26 +196,26 @@
         <div class="subsection grid-anatomy">
           <div class="card-surface mtg-frame anatomy-panel">
             <h3 data-i18n="anatomyHeading">Aufbau einer Magic-Karte</h3>
-            <p class="muted" data-i18n="anatomySub">Fahre mit der Maus über die Bereiche oder tippe sie an, um jeden Teil einer Karte zu verstehen.</p>
+            <p class="muted" data-i18n="anatomySub">Klicke oder tippe auf einen Bereich der Karte (oder wähle ihn mit der Tastatur), um jeden Teil zu verstehen.</p>
 
-            <div class="mock-card" id="mockCard">
+            <div class="mock-card" id="mockCard" role="group" aria-label="Aufbau der Beispielkarte" data-i18n-aria="ariaAnatomy">
               <div class="mock-card-inner">
-                <div class="mock-card-header anatomy-zone active" data-zone="name-mana" tabindex="0">
-                  <span class="mock-name" data-i18n-html="mockCardName">Serra-Engel <small>(Serra Angel)</small></span>
+                <div class="mock-card-header anatomy-zone active" data-zone="name-mana" tabindex="0" role="button">
+                  <span class="mock-name" data-i18n-html="mockCardName">Sonnenwächter <small>(Sunwarden)</small></span>
                   <span class="mock-cost" id="mockCostPips">
                     <!-- Rendered with crisp SVG pips by JS -->
                   </span>
                 </div>
-                <div class="mock-art anatomy-zone" data-zone="art" tabindex="0">
+                <div class="mock-art anatomy-zone" data-zone="art" tabindex="0" role="button">
                   <svg class="angel-art-svg" viewBox="0 0 260 115" width="100%" height="115" aria-hidden="true">
                     <defs>
                       <radialGradient id="haloGlow" cx="50%" cy="38%" r="52%">
                         <stop offset="0%" stop-color="#fff4c4" stop-opacity="0.95"/>
                         <stop offset="45%" stop-color="#e0b853" stop-opacity="0.35"/>
-                        <stop offset="100%" stop-color="#192338" stop-opacity="0"/>
+                        <stop offset="100%" stop-color="#2a0a0e" stop-opacity="0"/>
                       </radialGradient>
                     </defs>
-                    <rect width="260" height="115" fill="#131c2e"/>
+                    <rect width="260" height="115" fill="#1a0a0d"/>
                     <circle cx="130" cy="44" r="56" fill="url(#haloGlow)"/>
                     <circle cx="130" cy="40" r="22" stroke="#f5d376" stroke-width="1.6" fill="none" stroke-dasharray="3 2"/>
                     <path d="M126 55 C95 30, 52 24, 34 45 C52 54, 78 60, 108 69 Z" fill="#eae2c6" opacity="0.88"/>
@@ -232,30 +225,32 @@
                     <path d="M130 14 L130 105" stroke="#f5d376" stroke-width="1.4" opacity="0.7"/>
                   </svg>
                 </div>
-                <div class="mock-typeline anatomy-zone" data-zone="typeline" tabindex="0">
+                <div class="mock-typeline anatomy-zone" data-zone="typeline" tabindex="0" role="button">
                   <span data-i18n="mockCardType">Kreatur — Engel</span>
                   <span class="rarity-dot" title="Uncommon">◆</span>
                 </div>
-                <div class="mock-textbox anatomy-zone" data-zone="textbox" tabindex="0">
-                  <p data-i18n-html="mockCardRules"><strong>Fliegen</strong> <em>(Flying)</em>, <strong>Wachsamkeit</strong> <em>(Vigilance)</em></p>
-                  <p class="flavor-text" data-i18n="mockCardFlavor">„Geboren aus Licht, unermüdlich in der Wacht über die Schwachen.“</p>
+                <div class="mock-textbox anatomy-zone" data-zone="textbox" tabindex="0" role="button">
+                  <p data-i18n-html="mockCardRules"><strong>Flugfähigkeit</strong> <em>(Flying)</em>, <strong>Wachsamkeit</strong> <em>(Vigilance)</em></p>
+                  <p class="flavor-text" data-i18n="mockCardFlavor">„Sie schläft nie. Das Dunkel weiß es.“</p>
                 </div>
                 <div class="mock-pt-row">
-                  <span class="mock-collector">FDN · 001/272</span>
+                  <span class="mock-collector">DEMO · 001</span>
                   <span class="holo-oval" aria-hidden="true"></span>
-                  <span class="mock-pt anatomy-zone" data-zone="pt" tabindex="0">4 / 4</span>
+                  <span class="mock-pt anatomy-zone" data-zone="pt" tabindex="0" role="button">4 / 4</span>
                 </div>
               </div>
             </div>
 
-            <div class="anatomy-explanation" id="anatomyExplanation">
+            <p class="muted small-note" data-i18n="mockCardNote">Beispielkarte zur Erklärung — keine echte Karte.</p>
+
+            <div class="anatomy-explanation" id="anatomyExplanation" aria-live="polite">
               <!-- Rendered by JS -->
             </div>
           </div>
 
           <div class="card-types-panel">
             <h3 data-i18n="cardTypesHeading">Die Kartentypen (Card Types)</h3>
-            <p class="muted mb-sm" data-i18n="cardTypesSub">Alle wichtigen Kartentypen mit englischer &amp; deutscher Bezeichnung und Timing-Regel.</p>
+            <p class="muted mb-sm" data-i18n="cardTypesSub">Alle wichtigen Kartentypen mit deutscher &amp; englischer Bezeichnung und Timing-Regel.</p>
             <div class="card-types-grid" id="cardTypesGrid">
               <!-- Rendered by JS -->
             </div>
@@ -273,9 +268,7 @@
 
           <div class="card-surface mtg-frame">
             <h3 data-i18n="stackTitle">Der Stapel (The Stack) &amp; Timing</h3>
-            <p class="mb-sm" data-i18n-html="stackIntro">
-              Wenn jemand einen Zauberspruch wirkt oder eine Fähigkeit aktiviert, passiert sie <strong>nicht sofort</strong>, sondern wandert auf den <strong>Stapel</strong>.
-            </p>
+            <p class="mb-sm" data-i18n-html="stackIntro">Wenn jemand einen Zauberspruch wirkt oder eine Fähigkeit aktiviert, passiert sie <strong>nicht sofort</strong>, sondern wandert auf den <strong>Stapel</strong>.</p>
             <div class="stack-visual">
               <div class="stack-item stack-top">
                 <span class="stack-badge" data-i18n="stackTopBadge">Wird ZUERST ausgeführt</span>
@@ -287,9 +280,7 @@
                 <span data-i18n-html="stackBottomText"><strong>1. Auslöser:</strong> Dein ursprünglicher Zauberspruch</span>
               </div>
             </div>
-            <p class="muted small-note" data-i18n-html="stackNote">
-              <strong>LIFO-Prinzip (Last In, First Out):</strong> Was zuletzt auf den Stapel gelegt wird, wird zuerst verrechnet! Länder erzeugen Mana übrigens direkt ohne Stapel (<em>Manafähigkeiten</em>).
-            </p>
+            <p class="muted small-note" data-i18n-html="stackNote"><strong>LIFO-Prinzip (Last In, First Out):</strong> Was zuletzt auf den Stapel gelegt wird, wird zuerst verrechnet! Länder erzeugen Mana übrigens direkt ohne Stapel (<em>Manafähigkeiten</em>).</p>
           </div>
         </div>
       </div>
@@ -301,9 +292,7 @@
         <div class="section-head">
           <span class="section-tag" data-i18n="sec2Tag">Kapitel 2 · Spielrhythmus</span>
           <h2 data-i18n="sec2Title">Der genaue Zugablauf (Turn Structure)</h2>
-          <p data-i18n-html="sec2Desc">
-            Jeder Zug in Magic folgt exakt derselben Reihenfolge aus <strong>5 Phasen</strong>. Klicke auf eine Phase, um zu sehen, was dort passiert und welche Profiregeln gelten.
-          </p>
+          <p data-i18n-html="sec2Desc">Jeder Zug in Magic folgt exakt derselben Reihenfolge aus <strong>5 Phasen</strong>. Klicke auf eine Phase, um zu sehen, was dort passiert und welche Profiregeln gelten.</p>
         </div>
 
         <div class="turn-stepper" id="turnStepper">
@@ -322,10 +311,10 @@
         <div class="section-head">
           <span class="section-tag" data-i18n="sec3Tag">Kapitel 3 · Lexikon (DE &amp; EN)</span>
           <h2 data-i18n="sec3Title">Schlüsselwörter &amp; Mechaniken</h2>
-          <p data-i18n-html="sec3Desc">
-            Viele Karten nutzen englische Begriffe in Community-Guides oder deutsche Begriffe auf gedruckten Karten. Durchsuche alle wichtigen Keywords mit exakter <strong>deutscher &amp; englischer Übersetzung</strong>, Regelklärung und Praxisbeispielen.
-          </p>
+          <p data-i18n-html="sec3Desc">Durchsuche die wichtigsten <strong>Schlüsselwörter, Schlüsselwortaktionen und Regelbegriffe</strong> mit deutschem Namen, englischem Original, Regelklärung und Praxisbeispielen.</p>
         </div>
+
+        <p class="muted small-note sec-note" data-i18n="sec3Note">Die deutschen Namen folgen den offiziellen Ausführlichen Regeln (Stand 6. November 2026). Umgangssprachliches wie „Fliegen“, „Schleier“ oder „Mühlen“ findest du trotzdem über die Suche. Das Lexikon ist eine Auswahl — es gibt deutlich mehr Schlüsselwörter als hier gezeigt.</p>
 
         <!-- Controls -->
         <div class="keyword-controls card-surface mtg-frame">
@@ -336,15 +325,15 @@
                 type="search"
                 id="keywordSearch"
                 data-i18n-placeholder="keywordSearchPlaceholder"
-                placeholder="Suche nach Keyword (z. B. Fliegen, Flying, Abwehr, Ward, Mill, Trampel …)"
-                aria-label="Schlüsselwörter durchsuchen"
+                placeholder="Suche (z. B. Flugfähigkeit, Flying, Abwehr, Ward, Mill, Trampel …)"
+                aria-label="Schlüsselwörter durchsuchen" data-i18n-aria="ariaKeywordSearch"
               />
-              <button type="button" id="clearKeywordSearch" class="clear-btn" title="Clear" hidden>✕</button>
+              <button type="button" id="clearKeywordSearch" class="clear-btn" title="Suche löschen" aria-label="Suche löschen" data-i18n-title="titleClear" data-i18n-aria="titleClear" hidden>✕</button>
             </div>
-            <div class="result-counter" id="keywordResultCount">0</div>
+            <div class="result-counter" id="keywordResultCount" role="status" aria-live="polite">0</div>
           </div>
 
-          <div class="filter-pills" id="keywordFilters" role="group" aria-label="Kategorien filtern">
+          <div class="filter-pills" id="keywordFilters" role="group" aria-label="Kategorien filtern" data-i18n-aria="ariaFilters">
             <!-- Rendered by JS -->
           </div>
         </div>
@@ -361,23 +350,17 @@
             <div class="mini-combo">
               <h4 data-i18n="combo1Title">Todesberührung + Trampelschaden</h4>
               <span class="en-sub" data-i18n="combo1Sub">Deathtouch + Trample</span>
-              <p data-i18n-html="combo1Text">
-                Da <strong>1 Schadenspunkt</strong> mit Todesberührung bereits als tödlich gilt, musst du jedem Blocker nur <strong>1 Schaden</strong> zuweisen — der gesamte restliche Schaden trampelt auf den Spieler durch!
-              </p>
+              <p data-i18n-html="combo1Text">Da <strong>1 Schadenspunkt</strong> mit Todesberührung bereits als tödlich gilt, musst du jedem Blocker nur <strong>1 Schaden</strong> zuweisen — der gesamte restliche Schaden trampelt auf den Spieler durch!</p>
             </div>
             <div class="mini-combo">
               <h4 data-i18n="combo2Title">Erstschlag + Todesberührung</h4>
               <span class="en-sub" data-i18n="combo2Sub">First Strike + Deathtouch</span>
-              <p data-i18n-html="combo2Text">
-                Deine Kreatur fügt ihren tödlichen Schaden im Erstschlag-Segment zu. Die blockende Kreatur stirbt sofort, <em>bevor</em> sie normalen Kampfschaden zurückgeben kann.
-              </p>
+              <p data-i18n-html="combo2Text">Deine Kreatur fügt ihren tödlichen Schaden im Erstschlag-Segment zu. Die blockende Kreatur stirbt sofort, <em>bevor</em> sie normalen Kampfschaden zurückgeben kann.</p>
             </div>
             <div class="mini-combo">
               <h4 data-i18n="combo3Title">Fluchsicher vs. Abwehr vs. Schutz</h4>
               <span class="en-sub" data-i18n="combo3Sub">Hexproof vs. Ward vs. Protection</span>
-              <p data-i18n-html="combo3Text">
-                <strong>Fluchsicher</strong> verbietet gegnerisches Anzielen komplett. <strong>Abwehr</strong> erlaubt es, kostet aber extra Mana/Leben. <strong>Massenvernichtung („Zerstöre alle Kreaturen“)</strong> zielt nicht und umgeht alle drei!
-              </p>
+              <p data-i18n-html="combo3Text"><strong>Fluchsicher</strong> verbietet gegnerisches Anzielen komplett. <strong>Abwehr</strong> erlaubt es, kostet aber extra Mana/Leben. <strong>Massenvernichtung („Zerstöre alle Kreaturen“)</strong> zielt nicht und umgeht alle drei!</p>
             </div>
           </div>
         </div>
@@ -390,9 +373,7 @@
         <div class="section-head">
           <span class="section-tag" data-i18n="sec4Tag">Kapitel 4 · Das beliebteste Format</span>
           <h2 data-i18n="sec4Title">Commander (EDH) — Alles, worauf du achten musst</h2>
-          <p data-i18n-html="sec4Desc">
-            Commander ist ein soziales <strong>4-Spieler-Format</strong> (Free-for-All) mit Fokus auf Kreativität, Synergien und epische Runden. Hier sind die Sonderregeln, typischen Fallen und der bewährte Deckbau-Leitfaden.
-          </p>
+          <p data-i18n-html="sec4Desc">Commander ist ein soziales <strong>Mehrspieler-Format</strong> (meist zu viert, jeder gegen jeden) mit Fokus auf Kreativität, Synergien und epische Runden. Hier sind die Sonderregeln, typischen Fallen und der bewährte Deckbau-Leitfaden.</p>
         </div>
 
         <!-- Core Commander Rules -->
@@ -400,30 +381,22 @@
           <article class="info-card mtg-frame-sm">
             <div class="icon-badge gold">100</div>
             <h3 data-i18n="edhRule1Title">100 Karten &amp; Singleton</h3>
-            <p data-i18n-html="edhRule1Text">
-              Dein Deck hat exakt <strong>100 Karten</strong> (1 Kommandeur + 99 andere). Jede Karte darf nur <strong>1×</strong> enthalten sein — einzige Ausnahme sind Standardländer (Ebene, Insel, Sumpf, Gebirge, Wald) und Karten, die es explizit erlauben.
-            </p>
+            <p data-i18n-html="edhRule1Text">Dein Deck hat exakt <strong>100 Karten</strong> (1 Kommandeur + 99 andere). Jede Karte darf nur <strong>1×</strong> enthalten sein — einzige Ausnahme sind Standardländer (Ebene, Insel, Sumpf, Gebirge, Wald) und Karten, die es explizit erlauben.</p>
           </article>
           <article class="info-card mtg-frame-sm">
             <div class="icon-badge red">21</div>
             <h3 data-i18n="edhRule2Title">21 Kommandeur-Schaden</h3>
-            <p data-i18n-html="edhRule2Text">
-              Zusätzlich zu den <strong>40 Lebenspunkten</strong> gilt: Erhält ein Spieler <strong>21 Kampfschaden</strong> von ein und demselben Kommandeur (auch über mehrere Züge hinweg), verliert er sofort! Lebensgewinn schützt davor nicht.
-            </p>
+            <p data-i18n-html="edhRule2Text">Zusätzlich zu den <strong>40 Lebenspunkten</strong> gilt: Erhält ein Spieler <strong>21 Kampfschaden</strong> von ein und demselben Kommandeur (auch über mehrere Züge hinweg), verliert er sofort! Lebensgewinn schützt davor nicht.</p>
           </article>
           <article class="info-card mtg-frame-sm">
             <div class="icon-badge blue">+2</div>
-            <h3 data-i18n="edhRule3Title">Commander Tax (+2)</h3>
-            <p data-i18n-html="edhRule3Text">
-              Jedes Mal, wenn du deinen Kommandeur aus der Kommandozone wirkst, kostet er zusätzlich <strong>{2} generisches Mana</strong> für jedes vorherige Wirken aus der Kommandozone (2, 4, 6 …). Stirbt er oder geht ins Exil, darfst du ihn zurück in die Kommandozone legen.
-            </p>
+            <h3 data-i18n="edhRule3Title">Kommandeursteuer (+2)</h3>
+            <p data-i18n-html="edhRule3Text">Jedes Mal, wenn du deinen Kommandeur aus der Kommandozone wirkst, kostet er zusätzlich <strong>{2} generisches Mana</strong> für jedes vorherige Wirken aus der Kommandozone (2, 4, 6 …). Stirbt er oder geht ins Exil, darfst du ihn zurück in die Kommandozone legen.</p>
           </article>
           <article class="info-card mtg-frame-sm">
             <div class="icon-badge green">✦</div>
             <h3 data-i18n="edhRule4Title">Farbidentität (Color Identity)</h3>
-            <p data-i18n-html="edhRule4Text">
-              Im Deck dürfen nur Karten sein, deren Farben in der <strong>Farbidentität</strong> deines Kommandeurs liegen. Dabei zählen nicht nur die Manakosten oben rechts, sondern <strong>alle Manasymbole im Regeltext</strong>!
-            </p>
+            <p data-i18n-html="edhRule4Text">Im Deck dürfen nur Karten sein, deren Farben in der <strong>Farbidentität</strong> deines Kommandeurs liegen. Dabei zählen nicht nur die Manakosten oben rechts, sondern <strong>alle Manasymbole im Regeltext</strong>!</p>
           </article>
         </div>
 
@@ -433,12 +406,8 @@
             <div>
               <span class="section-tag" data-i18n="identityTag">Wichtige Anfänger-Falle</span>
               <h3 data-i18n="identityTitle">Farbidentität ≠ Kartenfarbe!</h3>
-              <p data-i18n-html="identityText1">
-                Ein Beispiel: Eine weiße Kreatur kostet nur weißes Mana, hat aber die Fähigkeit <em>„{R}: Diese Kreatur erhält +1/+0“</em>. Ihre <strong>Farbe</strong> ist Weiß, aber ihre <strong>Farbidentität</strong> ist Weiß-Rot! Sie darf also nur in Decks gespielt werden, deren Kommandeur sowohl Weiß als auch Rot hat.
-              </p>
-              <p class="mt-xs" data-i18n-html="identityText2">
-                <strong>Ausnahme Erinnerungstext (Reminder Text):</strong> Kursive Regelerklärungen in Klammern zählen <em>nicht</em> zur Farbidentität (bekanntestes Beispiel: <em>Erpressung / Extort</em> mit dem Hybrid-Symbol {W/B} in der Erklärung).
-              </p>
+              <p data-i18n-html="identityText1">Ein Beispiel: Eine weiße Kreatur kostet nur weißes Mana, hat aber die Fähigkeit <em>„{R}: Diese Kreatur erhält +1/+0“</em>. Ihre <strong>Farbe</strong> ist Weiß, aber ihre <strong>Farbidentität</strong> ist Weiß-Rot! Sie darf also nur in Decks gespielt werden, deren Kommandeur sowohl Weiß als auch Rot hat.</p>
+              <p class="mt-xs" data-i18n-html="identityText2"><strong>Ausnahme Erinnerungstext (Reminder Text):</strong> Kursive Regelerklärungen in Klammern zählen <em>nicht</em> zur Farbidentität (bekanntestes Beispiel: <em>Abnötigen / Extort</em> mit dem Hybrid-Symbol {W/B} in der Erklärung).</p>
             </div>
             <div class="identity-examples" id="identityExamples">
               <!-- Rendered by JS -->
@@ -451,14 +420,13 @@
           <div class="deck-planner-head">
             <div>
               <h3 data-i18n="plannerTitle">Interaktiver Commander-Deckbau-Planer (100 Karten)</h3>
-              <p class="muted" data-i18n-html="plannerDesc">
-                Das größte Anfänger-Problem ist zu wenig <strong>Mana-Beschleunigung (Ramp)</strong>, zu wenig <strong>Kartenziehen</strong> oder zu wenig <strong>Länder</strong>. Passe die Regler an oder lade ein Preset, um ein stabiles Deck-Skelett zu planen.
-              </p>
+              <p class="muted" data-i18n-html="plannerDesc">Das größte Anfänger-Problem ist zu wenig <strong>Mana-Beschleunigung (Ramp)</strong>, zu wenig <strong>Kartenziehen</strong> oder zu wenig <strong>Länder</strong>. Passe die Regler an oder lade ein Preset, um ein stabiles Deck-Skelett zu planen.</p>
             </div>
             <div class="preset-buttons" id="deckPresets">
               <!-- Rendered by JS -->
             </div>
           </div>
+          <label class="partner-toggle"><input type="checkbox" id="partnerToggle" /> <span data-i18n="partnerToggle">Partner-Kommandeure (2 Kommandeure + 98 Karten)</span></label>
 
           <div class="deck-planner-grid">
             <div class="sliders-col" id="deckSliders">
@@ -492,9 +460,7 @@
         <div class="grid-2">
           <div class="card-surface mtg-frame">
             <h3 data-i18n="rule0Title">Regel 0 (Rule Zero), Power-Level &amp; Brackets</h3>
-            <p class="mb-sm" data-i18n-html="rule0Intro">
-              Weil Commander kein strenges Turnierformat ist, gibt es die wichtigste soziale Regel: <strong>Sprecht vor dem Spiel 2 Minuten über eure Decks!</strong>
-            </p>
+            <p class="mb-sm" data-i18n-html="rule0Intro">Weil Commander kein strenges Turnierformat ist, gibt es die wichtigste soziale Regel: <strong>Sprecht vor dem Spiel 2 Minuten über eure Decks!</strong></p>
             <ul class="clean-list" id="rule0List">
               <!-- Rendered by JS -->
             </ul>
@@ -516,9 +482,7 @@
         <div class="section-head">
           <span class="section-tag" data-i18n="sec5Tag">Kapitel 5 · Besser spielen ab Tag 1</span>
           <h2 data-i18n="sec5Title">Wichtige Tipps &amp; typische Anfängerfehler</h2>
-          <p data-i18n="sec5Desc">
-            Diese Gewohnheiten trennen Einsteiger von erfahrenen Spielern — leicht zu merken, sofort umsetzbar.
-          </p>
+          <p data-i18n="sec5Desc">Diese Gewohnheiten trennen Einsteiger von erfahrenen Spielern — leicht zu merken, sofort umsetzbar.</p>
         </div>
 
         <div class="tips-grid" id="tipsGrid">
@@ -553,16 +517,14 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <div data-i18n-html="footerLeft">
-        <strong>MTG Kompendium</strong> — Interaktiver Leitfaden für Magic: The Gathering (Deutsch &amp; Englisch)
-      </div>
-      <div class="footer-note" data-i18n="footerRight">
-        Fan-Projekt für Lern- und Spielzwecke. Magic: The Gathering ist eine Marke von Wizards of the Coast.
-      </div>
+      <div data-i18n-html="footerLeft"><strong>MTG Kompendium</strong> — Interaktiver Leitfaden für Magic: The Gathering (Deutsch & Englisch)</div>
+      <div class="footer-note" data-i18n="footerRight">Fan-Projekt für Lern- und Spielzwecke. Magic: The Gathering ist eine Marke von Wizards of the Coast. Namen und Regeln orientieren sich an den deutschen Ausführlichen Regeln (Stand 6. Nov. 2026); im Streitfall gilt das offizielle Regelwerk.</div>
     </div>
   </footer>
 
   <script src="data.js"></script>
+  <script src="keywords.js"></script>
+  <script src="quiz.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

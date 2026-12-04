@@ -1,5 +1,6 @@
 /* ============================================================
-   MTG Kompendium — Zweisprachige Interaktive Logik (DE / EN)
+   MTG Kompendium — Zweisprachige interaktive Logik (DE / EN)
+   Abhängigkeiten: data.js, keywords.js, quiz.js (global)
    ============================================================ */
 
 (function () {
@@ -19,7 +20,7 @@
       const saved = localStorage.getItem("mtg_kompendium_lang");
       if (saved === "de" || saved === "en") return saved;
     } catch (_) {
-      // Ignore storage errors under restricted file:// contexts
+      // Speicher kann unter file:// oder im privaten Modus gesperrt sein
     }
     return "de";
   }
@@ -28,7 +29,7 @@
     try {
       localStorage.setItem("mtg_kompendium_lang", lang);
     } catch (_) {
-      // Ignore storage errors
+      // ignorieren
     }
   }
 
@@ -54,7 +55,7 @@
   }
 
   // ------------------------------------------------------------
-  // 1. Navigation & Static Mana Icons
+  // 1. Navigation & statische Mana-Symbole
   // ------------------------------------------------------------
   const navToggle = document.getElementById("navToggle");
   const mainNav = document.getElementById("mainNav");
@@ -87,6 +88,8 @@
     navLinks.forEach((a) => {
       const target = a.getAttribute("href").slice(1);
       a.classList.toggle("active", target === currentId);
+      if (target === currentId) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
     });
   }
   window.addEventListener("scroll", updateActiveNav, { passive: true });
@@ -103,14 +106,15 @@
   }
 
   // ------------------------------------------------------------
-  // 2. 5-Color Pentagon Wheel & Explorer
+  // 2. Fünfeck-Farbrad & Farb-Explorer (ARIA-Tabs mit Pfeiltasten)
   // ------------------------------------------------------------
   const colorWheel = document.getElementById("colorWheel");
   const manaSelector = document.getElementById("manaSelector");
   const manaDetail = document.getElementById("manaDetail");
   let activeManaId = "W";
+  const MANA_ORDER = ["W", "U", "B", "R", "G"];
 
-  // Pentagon coordinates inside 232x226 container (W top, U top-right, B bottom-right, R bottom-left, G top-left)
+  // Koordinaten im 232x226-Container (W oben, U rechts oben, B rechts unten, R links unten, G links oben)
   const WHEEL_POS = {
     W: { x: 116, y: 34 },
     U: { x: 196, y: 92 },
@@ -121,8 +125,9 @@
 
   function renderManaExplorer() {
     if (colorWheel) {
-      const pts = ["W", "U", "B", "R", "G"].map((id) => `${WHEEL_POS[id].x},${WHEEL_POS[id].y}`).join(" ");
-      const starPts = [
+      const pts = MANA_ORDER.map((id) => `${WHEEL_POS[id].x},${WHEEL_POS[id].y}`).join(" ");
+      // Feindschaften: jede Farbe zu den beiden nicht benachbarten Farben
+      const enemyLines = [
         ["W", "B"],
         ["B", "G"],
         ["G", "U"],
@@ -131,7 +136,7 @@
       ]
         .map(
           ([a, b]) =>
-            `<line x1="${WHEEL_POS[a].x}" y1="${WHEEL_POS[a].y}" x2="${WHEEL_POS[b].x}" y2="${WHEEL_POS[b].y}" stroke="rgba(217,174,78,0.22)" stroke-width="1.2" stroke-dasharray="3 3"/>`
+            `<line x1="${WHEEL_POS[a].x}" y1="${WHEEL_POS[a].y}" x2="${WHEEL_POS[b].x}" y2="${WHEEL_POS[b].y}" stroke="rgba(224,84,70,0.32)" stroke-width="1.2" stroke-dasharray="3 3"/>`
         )
         .join("");
 
@@ -146,6 +151,7 @@
             style="left:${p.x}px; top:${p.y}px; --mana-accent:${escapeHtml(c.accent)}"
             title="${escapeHtml(pick(c.name))}"
             aria-label="${escapeHtml(pick(c.name))}"
+            aria-pressed="${isActive}"
           >
             ${renderManaPip(c.symbol)}
           </button>
@@ -154,9 +160,9 @@
 
       colorWheel.innerHTML = `
         <svg class="wheel-svg" viewBox="0 0 232 226" aria-hidden="true">
-          <circle cx="116" cy="116" r="82" fill="none" stroke="rgba(217,174,78,0.16)" stroke-width="1"/>
-          <polygon points="${pts}" fill="rgba(217,174,78,0.04)" stroke="rgba(217,174,78,0.45)" stroke-width="1.5"/>
-          ${starPts}
+          <circle cx="116" cy="116" r="82" fill="none" stroke="rgba(224,84,70,0.16)" stroke-width="1"/>
+          <polygon points="${pts}" fill="rgba(224,84,70,0.05)" stroke="rgba(224,84,70,0.5)" stroke-width="1.5"/>
+          ${enemyLines}
         </svg>
         ${nodesHtml}
       `;
@@ -170,10 +176,13 @@
         <button
           type="button"
           class="mana-tab ${isActive ? "active" : ""}"
+          id="mana-tab-${escapeHtml(c.id)}"
           data-mana-id="${escapeHtml(c.id)}"
           style="--mana-accent: ${escapeHtml(c.accent)}"
           role="tab"
           aria-selected="${isActive}"
+          aria-controls="manaDetail"
+          tabindex="${isActive ? 0 : -1}"
         >
           ${renderManaPip(c.symbol)}
           <span>
@@ -188,6 +197,7 @@
     const labels = ui().manaLabels;
     const altLang = currentLang === "de" ? "en" : "de";
 
+    manaDetail.setAttribute("aria-labelledby", `mana-tab-${selected.id}`);
     manaDetail.innerHTML = `
       <div class="mana-detail-grid">
         <div>
@@ -225,11 +235,27 @@
     renderManaExplorer();
   }
 
-  if (manaSelector) manaSelector.addEventListener("click", handleManaSelect);
+  if (manaSelector) {
+    manaSelector.addEventListener("click", handleManaSelect);
+    manaSelector.addEventListener("keydown", (e) => {
+      const keys = ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "Home", "End"];
+      if (!keys.includes(e.key)) return;
+      e.preventDefault();
+      let idx = MANA_ORDER.indexOf(activeManaId);
+      if (e.key === "Home") idx = 0;
+      else if (e.key === "End") idx = MANA_ORDER.length - 1;
+      else if (e.key === "ArrowRight" || e.key === "ArrowDown") idx = (idx + 1) % MANA_ORDER.length;
+      else idx = (idx - 1 + MANA_ORDER.length) % MANA_ORDER.length;
+      activeManaId = MANA_ORDER[idx];
+      renderManaExplorer();
+      const next = document.getElementById(`mana-tab-${activeManaId}`);
+      if (next) next.focus();
+    });
+  }
   if (colorWheel) colorWheel.addEventListener("click", handleManaSelect);
 
   // ------------------------------------------------------------
-  // 3. Card Anatomy, Card Types, Zones
+  // 3. Kartenaufbau (nur Klick / Tastatur — kein Maus-Hover), Kartentypen, Zonen
   // ------------------------------------------------------------
   const mockCard = document.getElementById("mockCard");
   const anatomyExplanation = document.getElementById("anatomyExplanation");
@@ -238,7 +264,9 @@
   function renderAnatomy() {
     if (!mockCard || !anatomyExplanation) return;
     mockCard.querySelectorAll(".anatomy-zone").forEach((el) => {
-      el.classList.toggle("active", el.dataset.zone === activeZone);
+      const on = el.dataset.zone === activeZone;
+      el.classList.toggle("active", on);
+      el.setAttribute("aria-pressed", String(on));
     });
     const info = CARD_ANATOMY[activeZone] && CARD_ANATOMY[activeZone][currentLang];
     if (info) {
@@ -257,7 +285,6 @@
       renderAnatomy();
     };
     mockCard.addEventListener("click", (e) => activateZone(e.target));
-    mockCard.addEventListener("mouseover", (e) => activateZone(e.target));
     mockCard.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
@@ -294,7 +321,7 @@
   }
 
   // ------------------------------------------------------------
-  // 4. Turn Structure Stepper
+  // 4. Zugphasen-Stepper
   // ------------------------------------------------------------
   const turnStepper = document.getElementById("turnStepper");
   const turnDetail = document.getElementById("turnDetail");
@@ -307,7 +334,7 @@
       const primary = currentLang === "de" ? phase.de : phase.en;
       const secondary = currentLang === "de" ? phase.en : phase.de;
       return `
-        <button type="button" class="turn-step-btn ${idx === activePhaseIdx ? "active" : ""}" data-phase-idx="${idx}">
+        <button type="button" class="turn-step-btn ${idx === activePhaseIdx ? "active" : ""}" data-phase-idx="${idx}" aria-pressed="${idx === activePhaseIdx}">
           <span class="step-num">${escapeHtml(pick(phase.num))}</span>
           <span class="step-title">${escapeHtml(primary)}</span>
           <span class="step-en">${escapeHtml(secondary)}</span>
@@ -342,7 +369,7 @@
           </div>
           <div class="mana-meta-box mt-sm">
             <strong>${escapeHtml(texts.phaseNavLabel)}</strong>
-            <div style="display:flex; gap:0.5rem; margin-top:0.4rem; flex-wrap:wrap;">
+            <div class="phase-nav">
               <button type="button" class="btn btn-ghost btn-sm" id="prevPhaseBtn" ${activePhaseIdx === 0 ? "disabled" : ""}>${escapeHtml(texts.prevPhase)}</button>
               <button type="button" class="btn btn-secondary btn-sm" id="nextPhaseBtn" ${activePhaseIdx === TURN_PHASES.length - 1 ? "disabled" : ""}>${escapeHtml(texts.nextPhase)}</button>
             </div>
@@ -350,25 +377,6 @@
         </div>
       </div>
     `;
-
-    const prevBtn = document.getElementById("prevPhaseBtn");
-    const nextBtn = document.getElementById("nextPhaseBtn");
-    if (prevBtn) {
-      prevBtn.addEventListener("click", () => {
-        if (activePhaseIdx > 0) {
-          activePhaseIdx--;
-          renderTurnPhase();
-        }
-      });
-    }
-    if (nextBtn) {
-      nextBtn.addEventListener("click", () => {
-        if (activePhaseIdx < TURN_PHASES.length - 1) {
-          activePhaseIdx++;
-          renderTurnPhase();
-        }
-      });
-    }
   }
 
   if (turnStepper) {
@@ -379,9 +387,27 @@
       renderTurnPhase();
     });
   }
+  if (turnDetail) {
+    // Ereignis-Delegation: die Buttons werden bei jedem Rendern neu erzeugt
+    turnDetail.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn || btn.disabled) return;
+      if (btn.id === "prevPhaseBtn" && activePhaseIdx > 0) {
+        activePhaseIdx--;
+        renderTurnPhase();
+        const again = document.getElementById("prevPhaseBtn");
+        if (again && !again.disabled) again.focus();
+      } else if (btn.id === "nextPhaseBtn" && activePhaseIdx < TURN_PHASES.length - 1) {
+        activePhaseIdx++;
+        renderTurnPhase();
+        const again = document.getElementById("nextPhaseBtn");
+        if (again && !again.disabled) again.focus();
+      }
+    });
+  }
 
   // ------------------------------------------------------------
-  // 5. Keywords Glossary (DE & EN Search + Filter)
+  // 5. Lexikon: Suche mit Gewichtung, Umlaut-Toleranz und Wortgrenzen
   // ------------------------------------------------------------
   const keywordCountStat = document.getElementById("keywordCountStat");
   const keywordSearch = document.getElementById("keywordSearch");
@@ -394,21 +420,85 @@
     keywordCountStat.textContent = String(KEYWORDS.length);
   }
 
-  // Track category by its German key ("ALL" or category.de) so switching language keeps filter active!
-  const categoryKeys = ["ALL", ...Array.from(new Set(KEYWORDS.map((k) => k.category.de)))];
+  // Umlaute/Akzente werden zusammengefaltet; „ue/ae/oe“ gelten als Umlaut-Schreibweise (Überlast ≈ Ueberlast)
+  function norm(str) {
+    return String(str)
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .replace(/ß/g, "ss")
+      .replace(/ae|oe|ue/g, (m) => m[0]);
+  }
+
+  const searchIndex = KEYWORDS.map((kw, order) => {
+    const names = [kw.de, kw.en, ...(kw.alias || [])].map(norm);
+    const nameWords = names.flatMap((n) => n.split(/[^a-z0-9]+/).filter(Boolean));
+    const cat = KEYWORD_CATEGORIES[kw.cat];
+    return {
+      kw,
+      order,
+      names,
+      nameWords,
+      cats: norm(`${cat.de} ${cat.en}`),
+      text: norm(`${kw.desc.de} ${kw.desc.en} ${kw.tip.de} ${kw.tip.en}`)
+    };
+  });
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  function scoreToken(entry, token) {
+    if (entry.names.some((n) => n === token)) return 100;
+    if (entry.names.some((n) => n.startsWith(token))) return 80;
+    if (entry.nameWords.some((w) => w.startsWith(token))) return 60;
+    if (token.length >= 3 && entry.names.some((n) => n.includes(token))) return 40;
+    const wordStart = new RegExp(`(^|[^a-z0-9])${escapeRegExp(token)}`);
+    if (wordStart.test(entry.cats)) return 20;
+    if (wordStart.test(entry.text)) return 10;
+    return 0;
+  }
+
+  function searchKeywords(query, catKey) {
+    const tokens = norm(query).split(/\s+/).filter(Boolean);
+    const pool = searchIndex.filter((e) => catKey === "ALL" || e.kw.cat === catKey);
+    if (tokens.length === 0) return pool.map((e) => e.kw);
+    const scored = [];
+    for (const entry of pool) {
+      let total = 0;
+      let ok = true;
+      for (const t of tokens) {
+        const s = scoreToken(entry, t);
+        if (s === 0) { ok = false; break; }
+        total += s;
+      }
+      if (ok) scored.push({ entry, total });
+    }
+    scored.sort((a, b) => b.total - a.total || a.entry.order - b.entry.order);
+    return scored.map((s) => s.entry.kw);
+  }
+
+  const categoryKeys = ["ALL", ...KEYWORD_CATEGORY_ORDER.filter((k) => KEYWORDS.some((kw) => kw.cat === k))];
   let activeCategoryKey = "ALL";
   let searchQuery = "";
 
   function getCategoryLabel(catKey) {
     if (catKey === "ALL") return ui().allCategory;
-    const match = KEYWORDS.find((k) => k.category.de === catKey);
-    return match ? pick(match.category) : catKey;
+    return pick(KEYWORD_CATEGORIES[catKey]);
+  }
+
+  function typeLabel(type) {
+    const t = ui();
+    if (type === "action") return t.kwTypeAction;
+    if (type === "term") return t.kwTypeTerm;
+    if (type === "abilityword") return t.kwTypeAbilityWord;
+    return t.kwTypeKeyword;
   }
 
   function renderKeywordFilters() {
     if (!keywordFilters) return;
     keywordFilters.innerHTML = categoryKeys.map((key) => `
-      <button type="button" class="chip ${key === activeCategoryKey ? "active" : ""}" data-cat-key="${escapeHtml(key)}">
+      <button type="button" class="chip ${key === activeCategoryKey ? "active" : ""}" data-cat-key="${escapeHtml(key)}" aria-pressed="${key === activeCategoryKey}">
         ${escapeHtml(getCategoryLabel(key))}
       </button>
     `).join("");
@@ -416,22 +506,14 @@
 
   function renderKeywords() {
     if (!keywordsGrid) return;
-    const q = searchQuery.trim().toLowerCase();
     const texts = ui();
-
-    const filtered = KEYWORDS.filter((kw) => {
-      const catMatch = activeCategoryKey === "ALL" || kw.category.de === activeCategoryKey;
-      if (!catMatch) return false;
-      if (!q) return true;
-      const haystack = `${kw.de} ${kw.en} ${kw.category.de} ${kw.category.en} ${kw.desc.de} ${kw.desc.en} ${kw.tip.de} ${kw.tip.en}`.toLowerCase();
-      return haystack.includes(q);
-    });
+    const filtered = searchKeywords(searchQuery, activeCategoryKey);
 
     if (keywordResultCount) {
       keywordResultCount.textContent = texts.resultsCount(filtered.length, KEYWORDS.length);
     }
     if (clearKeywordSearch) {
-      clearKeywordSearch.hidden = q.length === 0;
+      clearKeywordSearch.hidden = searchQuery.trim().length === 0;
     }
 
     if (filtered.length === 0) {
@@ -447,14 +529,23 @@
     keywordsGrid.innerHTML = filtered.map((kw) => {
       const primaryName = currentLang === "de" ? kw.de : kw.en;
       const secondaryName = currentLang === "de" ? `EN: ${kw.en}` : `DE: ${kw.de}`;
+      const known = [kw.de, kw.en].map((s) => s.toLowerCase());
+      const informal = (kw.alias || []).filter((a) => !known.includes(a.toLowerCase()));
+      const aliasLine = informal.length
+        ? `<span class="kw-alias">${escapeHtml(texts.kwAlias)} ${escapeHtml(informal.join(", "))}</span>`
+        : "";
       return `
         <article class="keyword-card">
           <div class="kw-top">
             <div>
               <h3 class="kw-de">${escapeHtml(primaryName)}</h3>
               <span class="kw-en">${escapeHtml(secondaryName)}</span>
+              ${aliasLine}
             </div>
-            <span class="kw-cat">${escapeHtml(pick(kw.category))}</span>
+            <span class="kw-badges">
+              <span class="kw-cat">${escapeHtml(pick(KEYWORD_CATEGORIES[kw.cat]))}</span>
+              <span class="kw-type kw-type-${escapeHtml(kw.type)}">${escapeHtml(typeLabel(kw.type))}</span>
+            </span>
           </div>
           <p class="kw-desc">${escapeHtml(pick(kw.desc))}</p>
           <div class="kw-tip"><strong>${escapeHtml(texts.tipPrefix)}</strong> ${escapeHtml(pick(kw.tip))}</div>
@@ -489,7 +580,7 @@
     });
   }
 
-  // Hero quick search integration
+  // Hero-Schnellsuche
   const heroSearchInput = document.getElementById("heroSearchInput");
   const heroSearchBtn = document.getElementById("heroSearchBtn");
 
@@ -522,7 +613,7 @@
   });
 
   // ------------------------------------------------------------
-  // 6. Commander Sections & Interactive Deck Planner
+  // 6. Commander: statische Listen & interaktiver Deck-Planer
   // ------------------------------------------------------------
   const deckSliders = document.getElementById("deckSliders");
   const deckPresets = document.getElementById("deckPresets");
@@ -530,9 +621,19 @@
   const deckTotalStatus = document.getElementById("deckTotalStatus");
   const deckProgressFill = document.getElementById("deckProgressFill");
   const deckFeedback = document.getElementById("deckFeedback");
+  const partnerToggle = document.getElementById("partnerToggle");
 
   let activePresetKey = "balanced";
+  let partner = false;
   const deckCounts = { ...COMMANDER_PRESETS.balanced.counts };
+
+  function commanderCount() {
+    return partner ? 2 : 1;
+  }
+
+  function sliderBounds(key) {
+    return COMMANDER_CATEGORIES.find((c) => c.key === key);
+  }
 
   function renderCommanderStaticLists() {
     const texts = ui();
@@ -543,26 +644,21 @@
         .join("");
     }
 
-    const staplesList = document.getElementById("staplesList");
-    if (staplesList) {
-      staplesList.innerHTML = texts.staplesItems.map((html) => `<li>${html}</li>`).join("");
-    }
-
-    const rule0List = document.getElementById("rule0List");
-    if (rule0List) {
-      rule0List.innerHTML = texts.rule0Items.map((html) => `<li>${html}</li>`).join("");
-    }
-
-    const politicsList = document.getElementById("politicsList");
-    if (politicsList) {
-      politicsList.innerHTML = texts.politicsItems.map((html) => `<li>${html}</li>`).join("");
+    const lists = [
+      ["staplesList", texts.staplesItems],
+      ["rule0List", texts.rule0Items],
+      ["politicsList", texts.politicsItems]
+    ];
+    for (const [id, items] of lists) {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = items.map((html) => `<li>${html}</li>`).join("");
     }
   }
 
   function renderDeckPresets() {
     if (!deckPresets) return;
     deckPresets.innerHTML = Object.entries(COMMANDER_PRESETS).map(([key, p]) => `
-      <button type="button" class="chip ${key === activePresetKey ? "active" : ""}" data-preset="${escapeHtml(key)}">
+      <button type="button" class="chip ${key === activePresetKey ? "active" : ""}" data-preset="${escapeHtml(key)}" aria-pressed="${key === activePresetKey}">
         ${escapeHtml(pick(p.label))}
       </button>
     `).join("");
@@ -596,22 +692,29 @@
     updateDeckSummary();
   }
 
+  function levelFor(value, ok, mid) {
+    if (value >= ok) return "ok";
+    if (value >= mid) return "mid";
+    return "low";
+  }
+
   function updateDeckSummary() {
     const texts = ui();
-    const cards99 = Object.values(deckCounts).reduce((sum, n) => sum + n, 0);
-    const total = cards99 + 1;
+    const cmd = commanderCount();
+    const others = Object.values(deckCounts).reduce((sum, n) => sum + n, 0);
+    const total = others + cmd;
     const diff = 100 - total;
 
     if (deckTotalCount) deckTotalCount.textContent = `${total} / 100`;
 
     if (deckTotalStatus) {
-      if (diff === 0) deckTotalStatus.textContent = texts.deckPerfect;
+      if (diff === 0) deckTotalStatus.textContent = texts.deckPerfect(cmd);
       else if (diff > 0) deckTotalStatus.textContent = texts.deckMissing(diff);
       else deckTotalStatus.textContent = texts.deckOver(Math.abs(diff));
     }
 
     if (deckProgressFill) {
-      const pct = Math.min(100, Math.round((total / 100) * 100));
+      const pct = Math.min(100, Math.max(0, total));
       deckProgressFill.style.width = `${pct}%`;
       deckProgressFill.style.backgroundColor =
         diff === 0 ? "var(--success)" : diff > 0 ? "var(--warning)" : "var(--danger)";
@@ -619,20 +722,38 @@
 
     if (deckFeedback) {
       const notes = [];
-      if (deckCounts.lands < 34) notes.push({ cls: "fb-err", text: texts.fbLandsLow });
-      else if (deckCounts.lands > 40) notes.push({ cls: "fb-warn", text: texts.fbLandsHigh });
+      const lands = deckCounts.lands;
+      if (lands < 33) notes.push({ cls: "fb-err", text: texts.fbLandsLow });
+      else if (lands < 35) notes.push({ cls: "fb-warn", text: texts.fbLandsTight });
+      else if (lands > 40) notes.push({ cls: "fb-warn", text: texts.fbLandsHigh });
       else notes.push({ cls: "fb-ok", text: texts.fbLandsOk });
 
-      notes.push(deckCounts.ramp < 8 ? { cls: "fb-warn", text: texts.fbRampLow } : { cls: "fb-ok", text: texts.fbRampOk });
-      notes.push(deckCounts.draw < 8 ? { cls: "fb-warn", text: texts.fbDrawLow } : { cls: "fb-ok", text: texts.fbDrawOk });
-      notes.push(
-        deckCounts.removal + deckCounts.wipes < 8
-          ? { cls: "fb-warn", text: texts.fbRemovalLow }
-          : { cls: "fb-ok", text: texts.fbRemovalOk }
-      );
+      const tiers = {
+        ok: "fb-ok",
+        mid: "fb-warn",
+        low: "fb-warn"
+      };
+      const ramp = levelFor(deckCounts.ramp, 10, 8);
+      notes.push({ cls: tiers[ramp], text: ramp === "ok" ? texts.fbRampOk : ramp === "mid" ? texts.fbRampMid : texts.fbRampLow });
+      const draw = levelFor(deckCounts.draw, 10, 8);
+      notes.push({ cls: tiers[draw], text: draw === "ok" ? texts.fbDrawOk : draw === "mid" ? texts.fbDrawMid : texts.fbDrawLow });
+      const interaction = levelFor(deckCounts.removal + deckCounts.wipes, 10, 8);
+      notes.push({
+        cls: tiers[interaction],
+        text: interaction === "ok" ? texts.fbRemovalOk : interaction === "mid" ? texts.fbRemovalMid : texts.fbRemovalLow
+      });
 
       deckFeedback.innerHTML = notes.map((n) => `<div class="fb-item ${n.cls}">${escapeHtml(n.text)}</div>`).join("");
     }
+  }
+
+  function applyPreset(key) {
+    const preset = COMMANDER_PRESETS[key];
+    if (!preset) return;
+    activePresetKey = key;
+    Object.assign(deckCounts, preset.counts);
+    // Presets sind für 1 Kommandeur + 99 Karten ausgelegt; Partner nimmt eine Karte aus der Kernstrategie
+    if (partner) deckCounts.synergy = Math.max(sliderBounds("synergy").min, deckCounts.synergy - 1);
   }
 
   if (deckSliders) {
@@ -654,17 +775,23 @@
     deckPresets.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-preset]");
       if (!btn) return;
-      const key = btn.dataset.preset;
-      const preset = COMMANDER_PRESETS[key];
-      if (!preset) return;
-      activePresetKey = key;
-      Object.assign(deckCounts, preset.counts);
+      applyPreset(btn.dataset.preset);
+      renderDeckPlanner();
+    });
+  }
+
+  if (partnerToggle) {
+    partnerToggle.addEventListener("change", () => {
+      partner = partnerToggle.checked;
+      const b = sliderBounds("synergy");
+      // Eine Karte weniger (oder mehr) in der Kernstrategie, damit die Summe bei 100 bleibt
+      deckCounts.synergy = Math.min(b.max, Math.max(b.min, deckCounts.synergy + (partner ? -1 : 1)));
       renderDeckPlanner();
     });
   }
 
   // ------------------------------------------------------------
-  // 7. Beginner Tips & Tools
+  // 7. Anfänger-Tipps & Tools
   // ------------------------------------------------------------
   function renderTipsAndTools() {
     const tipsGrid = document.getElementById("tipsGrid");
@@ -692,96 +819,124 @@
   }
 
   // ------------------------------------------------------------
-  // 8. Beginner Rules Quiz
+  // 8. Quiz (Fragen- und Antwortreihenfolge werden bei jedem Durchgang gemischt)
   // ------------------------------------------------------------
   const quizBox = document.getElementById("quizBox");
   let quizIndex = 0;
   let quizScore = 0;
-  let answeredIdx = null;
+  let answeredPos = null;
+  let quizOrder = [];
+  let optionPerms = {};
+
+  function shuffled(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function startQuiz() {
+    quizIndex = 0;
+    quizScore = 0;
+    answeredPos = null;
+    quizOrder = shuffled(QUIZ_QUESTIONS.map((_, i) => i));
+    optionPerms = {};
+    QUIZ_QUESTIONS.forEach((q, i) => {
+      optionPerms[i] = shuffled(q.options.de.map((_, k) => k));
+    });
+  }
 
   function renderQuiz() {
     if (!quizBox) return;
     const texts = ui();
+    const total = QUIZ_QUESTIONS.length;
 
-    if (quizIndex >= QUIZ_QUESTIONS.length) {
-      const pct = Math.round((quizScore / QUIZ_QUESTIONS.length) * 100);
+    if (quizIndex >= total) {
+      const pct = Math.round((quizScore / total) * 100);
       let verdict = texts.quizVerdictStart;
       if (pct === 100) verdict = texts.quizVerdictPerf;
       else if (pct >= 65) verdict = texts.quizVerdictGood;
 
       quizBox.innerHTML = `
         <span class="section-tag">${escapeHtml(texts.quizResultTag)}</span>
-        <h3>${escapeHtml(texts.quizScoreTitle(quizScore, QUIZ_QUESTIONS.length, pct))}</h3>
+        <h3>${escapeHtml(texts.quizScoreTitle(quizScore, total, pct))}</h3>
         <p class="muted mb-sm">${escapeHtml(verdict)}</p>
         <button type="button" class="btn btn-primary" id="quizRestartBtn">${escapeHtml(texts.quizRestart)}</button>
       `;
-
-      document.getElementById("quizRestartBtn").addEventListener("click", () => {
-        quizIndex = 0;
-        quizScore = 0;
-        answeredIdx = null;
-        renderQuiz();
-      });
       return;
     }
 
-    const q = QUIZ_QUESTIONS[quizIndex];
-    const hasAnswered = answeredIdx !== null;
+    const qi = quizOrder[quizIndex];
+    const q = QUIZ_QUESTIONS[qi];
+    const perm = optionPerms[qi];
     const options = pick(q.options);
+    const correctPos = perm.indexOf(q.correct);
+    const hasAnswered = answeredPos !== null;
 
     quizBox.innerHTML = `
       <div class="quiz-progress">
-        <span>${escapeHtml(texts.quizProgress(quizIndex + 1, QUIZ_QUESTIONS.length))}</span>
+        <span>${escapeHtml(texts.quizProgress(quizIndex + 1, total))}</span>
         <span>${escapeHtml(texts.quizPoints)} <strong>${quizScore}</strong></span>
       </div>
       <h3 class="quiz-question">${escapeHtml(pick(q.question))}</h3>
       <div class="quiz-options">
-        ${options.map((opt, idx) => {
+        ${perm.map((origIdx, pos) => {
           let cls = "quiz-opt";
           if (hasAnswered) {
-            if (idx === q.correct) cls += " correct";
-            else if (idx === answeredIdx) cls += " wrong";
+            if (pos === correctPos) cls += " correct";
+            else if (pos === answeredPos) cls += " wrong";
           }
           return `
-            <button type="button" class="${cls}" data-opt-idx="${idx}" ${hasAnswered ? "disabled" : ""}>
-              ${escapeHtml(opt)}
+            <button type="button" class="${cls}" data-opt-pos="${pos}" ${hasAnswered ? "disabled" : ""}>
+              ${escapeHtml(options[origIdx])}
             </button>
           `;
         }).join("")}
       </div>
       ${hasAnswered ? `
-        <div class="quiz-explain">
-          <strong>${escapeHtml(answeredIdx === q.correct ? texts.quizRight : texts.quizWrong)}</strong>
+        <div class="quiz-explain" role="status">
+          <strong>${escapeHtml(answeredPos === correctPos ? texts.quizRight : texts.quizWrong)}</strong>
           ${escapeHtml(pick(q.explanation))}
         </div>
       ` : ""}
       <div class="quiz-actions">
-        <span class="muted" style="font-size:0.85rem;">${escapeHtml(texts.quizChoosePrompt)}</span>
-        ${hasAnswered ? `<button type="button" class="btn btn-primary btn-sm" id="quizNextBtn">${escapeHtml(quizIndex === QUIZ_QUESTIONS.length - 1 ? texts.quizShowResult : texts.quizNext)}</button>` : ""}
+        <span class="muted quiz-hint">${escapeHtml(texts.quizChoosePrompt)}</span>
+        ${hasAnswered ? `<button type="button" class="btn btn-primary btn-sm" id="quizNextBtn">${escapeHtml(quizIndex === total - 1 ? texts.quizShowResult : texts.quizNext)}</button>` : ""}
       </div>
     `;
 
-    quizBox.querySelectorAll("[data-opt-idx]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (answeredIdx !== null) return;
-        answeredIdx = Number(btn.dataset.optIdx);
-        if (answeredIdx === q.correct) quizScore++;
-        renderQuiz();
-      });
-    });
+    const next = document.getElementById("quizNextBtn");
+    if (next) next.focus();
+  }
 
-    const nextBtn = document.getElementById("quizNextBtn");
-    if (nextBtn) {
-      nextBtn.addEventListener("click", () => {
-        quizIndex++;
-        answeredIdx = null;
+  if (quizBox) {
+    quizBox.addEventListener("click", (e) => {
+      const opt = e.target.closest("[data-opt-pos]");
+      if (opt && answeredPos === null) {
+        const qi = quizOrder[quizIndex];
+        const correctPos = optionPerms[qi].indexOf(QUIZ_QUESTIONS[qi].correct);
+        answeredPos = Number(opt.dataset.optPos);
+        if (answeredPos === correctPos) quizScore++;
         renderQuiz();
-      });
-    }
+        return;
+      }
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      if (btn.id === "quizNextBtn") {
+        quizIndex++;
+        answeredPos = null;
+        renderQuiz();
+      } else if (btn.id === "quizRestartBtn") {
+        startQuiz();
+        renderQuiz();
+      }
+    });
   }
 
   // ------------------------------------------------------------
-  // 9. Master Language Switcher
+  // 9. Sprachumschalter
   // ------------------------------------------------------------
   const langSwitch = document.getElementById("langSwitch");
 
@@ -795,23 +950,35 @@
 
     if (langSwitch) {
       langSwitch.querySelectorAll(".lang-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.lang === currentLang);
+        const on = btn.dataset.lang === currentLang;
+        btn.classList.toggle("active", on);
+        btn.setAttribute("aria-pressed", String(on));
       });
     }
 
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const key = el.dataset.i18n;
-      if (key in texts) el.textContent = texts[key];
+      if (typeof texts[key] === "string") el.textContent = texts[key];
     });
 
     document.querySelectorAll("[data-i18n-html]").forEach((el) => {
       const key = el.dataset.i18nHtml;
-      if (key in texts) el.innerHTML = texts[key];
+      if (typeof texts[key] === "string") el.innerHTML = texts[key];
     });
 
     document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
       const key = el.dataset.i18nPlaceholder;
-      if (key in texts) el.setAttribute("placeholder", texts[key]);
+      if (typeof texts[key] === "string") el.setAttribute("placeholder", texts[key]);
+    });
+
+    document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+      const key = el.dataset.i18nAria;
+      if (typeof texts[key] === "string") el.setAttribute("aria-label", texts[key]);
+    });
+
+    document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+      const key = el.dataset.i18nTitle;
+      if (typeof texts[key] === "string") el.setAttribute("title", texts[key]);
     });
 
     renderManaExplorer();
@@ -834,5 +1001,6 @@
     });
   }
 
+  startQuiz();
   applyLanguage(currentLang);
 })();
