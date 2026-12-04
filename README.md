@@ -14,7 +14,8 @@ Zweisprachiger (DE/EN) Lernleitfaden für Magic: The Gathering — Grundlagen, Z
 | `app.js` | Rendering, Sprachumschalter, Lexikon-Suche, Deck-Planer |
 | `magic.js` | Seiten-Tabs, Glut-Hintergrund, Zauberkreis, Scryfall-Kartenregister, Schaukasten |
 | `data.js` | UI-Texte (`UI_STRINGS`, DE/EN), Farben, Kartentypen, Zugphasen, Commander-Daten, Tipps |
-| `keywords.js` | Lexikon (Schlüsselwörter, -aktionen, Regelbegriffe) |
+| `keywords.js` | Lexikon: alle 195 Schlüsselwortfähigkeiten, 71 Schlüsselwortaktionen, 66 Fähigkeitswörter (CR 6. Nov. 2026) + Regelbegriffe |
+| `og-image.jpg` | Vorschaubild für geteilte Links (1200×630) |
 | `styles.css` | Basis-Layout und Komponenten im Rot-Schwarz-Theme |
 | `theme.css` | Schrift, Tabs, Schaukasten, Kartenregister, Atmosphäre (liegt über `styles.css`) |
 | `tools/sync-static.js` | Schreibt die deutschen Texte aus `data.js` in `index.html` |
@@ -26,7 +27,9 @@ Zweisprachiger (DE/EN) Lernleitfaden für Magic: The Gathering — Grundlagen, Z
 2. `node tools/sync-static.js` — aktualisiert die statischen Texte in `index.html`.
 3. `node tests/check.js` — muss grün sein.
 
-Neues Schlüsselwort: Eintrag in `keywords.js` mit `de`, `en`, `alias` (umgangssprachliche Namen, die die Suche finden soll), `type` (`keyword` | `action` | `term` | `abilityword`), `cat`, `desc`, `tip`.
+Neues Schlüsselwort: Eintrag in `keywords.js` mit `de`, `en`, `alias` (umgangssprachliche Namen, die die Suche finden soll), `type` (`keyword` | `action` | `term` | `abilityword`), `cat`, `rule` (Regelnummer), `core` (`true` = Grundwissen mit Praxis-Tipp in `tip`, `false` = Register-Eintrag mit `tip: null`), `desc`.
+
+Bei neuen Magic-Sets: Comprehensive Rules (TXT bei Wizards) mit `keywords.js` abgleichen. `tests/check.js` prüft die Anzahl (195/71/66) und schlägt an, wenn sie nicht mehr passt — Zahlen dort und im Text `sec3Note` dann mitziehen.
 
 ## Quellen und Stand
 
@@ -38,6 +41,8 @@ Commander-Brackets und Game Changers werden von Wizards laufend angepasst (zulet
 
 - **Keine Maus-Effekte:** keine Mauszeiger-Spur, kein Kippen/Skalieren/Holo-Glanz, kein Hover-Leuchten. Interaktive Elemente wechseln beim Hover höchstens die Farbe. Die Kartenanatomie reagiert auf Klick/Tippen/Tastatur. `tests/check.js` schlägt an, wenn ein Zeiger-Ereignis oder eine Hover-Bewegung zurückkehrt.
 - **Rot-Schwarz:** Lila/Blau gibt es nur noch in den echten Mana-Symbolen (Blau, Schwarz); auch das prüft der Test.
-- Tastaturbedienung und sichtbarer Fokus; Tabs mit Pfeiltasten; `prefers-reduced-motion` wird beachtet.
+- **Barrierefreiheit (WCAG 2.1 AA, geprüft mit axe-core):** Tastaturbedienung, sichtbarer Fokus, Fokus springt beim Tab-Wechsel auf die neue Überschrift, Dialog mit Fokusfalle, Kontraste ≥ 4,5:1, Eingabefeld-Rahmen ≥ 3:1.
+- **Bewegung:** Schalter „Animationen anhalten“ im Header (WCAG 2.2.2) stoppt Glut, Zauberkreis, Schimmer und das automatische Weiterblättern; Standard folgt `prefers-reduced-motion`, die Wahl wird gespeichert.
+- **Lexikon → Kartenregister:** „Karten mit diesem Begriff“ sucht passende Karten bei Scryfall (`keyword:` bzw. Kartentext bei Fähigkeitswörtern).
 
 *Fan-Projekt. Magic: The Gathering ist eine Marke von Wizards of the Coast.*

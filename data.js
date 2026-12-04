@@ -234,6 +234,9 @@ const UI_STRINGS = {
     kwShowAll: (n) => `Alle ${n} Begriffe anzeigen`,
     kwShowCore: "Nur Grundwissen anzeigen",
     kwRule: "Regel",
+    motionPause: "Animationen anhalten",
+    motionPlay: "Animationen fortsetzen",
+    kwShowCards: "Karten mit diesem Begriff",
     manaLabels: {
       land: "Standardland",
       keywords: "Typische Schlüsselwörter",
@@ -463,6 +466,9 @@ const UI_STRINGS = {
     kwShowAll: (n) => `Show all ${n} terms`,
     kwShowCore: "Show core terms only",
     kwRule: "Rule",
+    motionPause: "Pause animations",
+    motionPlay: "Resume animations",
+    kwShowCards: "Cards with this term",
     manaLabels: {
       land: "Basic Land",
       keywords: "Signature Keywords",

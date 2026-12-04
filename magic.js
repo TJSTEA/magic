@@ -7,20 +7,22 @@
   function init() {
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => [...document.querySelectorAll(s)];
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Bewegung: Startwert aus Systemeinstellung bzw. gespeicherter Wahl (Kopf-Skript in index.html), umschaltbar im Header
+  const reduce = () => document.documentElement.classList.contains("motion-off");
   const G = window.gsap || null;
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
   const t = (key) => UI_STRINGS[document.documentElement.lang === "en" ? "en" : "de"][key] || key;
 
   /* Hintergrund: aufsteigende Glut-Funken (unabhängig von GSAP) */
   const cv = $("#embers");
-  if (cv && !reduce) {
+  if (cv) {
     const cx = cv.getContext("2d"), P = [];
-    let W, H;
+    let W, H, running = false;
     const size = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; };
     size(); addEventListener("resize", size);
     for (let i = 0; i < 70; i++) P.push({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: Math.random() * 2 + .6, v: Math.random() * .55 + .15, a: Math.random() * 6.3 });
     const tick = (ms) => {
+      if (reduce() || document.hidden) { running = false; cx.clearRect(0, 0, W, H); return; }
       const s = ms / 1000;
       cx.clearRect(0, 0, W, H); cx.fillStyle = "#ff6a4d";
       for (const p of P) {
@@ -29,10 +31,35 @@
         cx.globalAlpha = .15 + .45 * Math.abs(Math.sin(s * 1.4 + p.a));
         cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.3); cx.fill();
       }
-      if (!document.hidden) requestAnimationFrame(tick); else document.addEventListener("visibilitychange", resume, { once: true });
+      requestAnimationFrame(tick);
     };
-    const resume = () => requestAnimationFrame(tick);
-    requestAnimationFrame(tick);
+    const start = () => { if (!running && !reduce() && !document.hidden) { running = true; requestAnimationFrame(tick); } };
+    document.addEventListener("visibilitychange", start);
+    document.addEventListener("mtg:motion", start);
+    start();
+  }
+
+  /* Schalter „Animationen anhalten / fortsetzen“ (WCAG 2.2.2) */
+  const motionBtn = $("#motionToggle");
+  const motionLabel = () => {
+    if (!motionBtn) return;
+    const off = reduce();
+    const label = t(off ? "motionPlay" : "motionPause");
+    motionBtn.setAttribute("aria-pressed", String(off));
+    motionBtn.setAttribute("aria-label", label);
+    motionBtn.title = label;
+    motionBtn.firstElementChild.textContent = off ? "▶" : "❚❚";
+  };
+  if (motionBtn) {
+    motionBtn.addEventListener("click", () => {
+      const off = document.documentElement.classList.toggle("motion-off");
+      try { localStorage.setItem("mtg_motion", off ? "off" : "on"); } catch (_) { /* ignorieren */ }
+      motionLabel();
+      document.dispatchEvent(new CustomEvent("mtg:motion"));
+    });
+    // nach dem Sprachwechsel (app.js reagiert zuerst) Beschriftung aktualisieren
+    $("#langSwitch")?.addEventListener("click", () => setTimeout(motionLabel, 0));
+    motionLabel();
   }
 
   /* Zauberkreis: Runen erzeugen; Einzeichnen und Drehen laufen per CSS */
@@ -53,7 +80,7 @@
   let cur = null;
   const setAcc = (c) => (G ? G.to(document.documentElement, { "--acc": c, duration: .9 }) : document.documentElement.style.setProperty("--acc", c));
 
-  function go(id) {
+  function go(id, focusHeading) {
     const next = document.getElementById(id);
     if (!next || !next.classList.contains("page") || id === cur) return;
     links.forEach((a) => {
@@ -65,7 +92,7 @@
     const show = () => {
       $$(".page").forEach((p) => p.classList.remove("on"));
       next.classList.add("on"); scrollTo(0, 0);
-      if (G && !reduce) {
+      if (G && !reduce()) {
         G.fromTo(next, { clipPath: "circle(0% at 50% 22%)" }, { clipPath: "circle(150% at 50% 22%)", duration: 1.1, ease: "power2.inOut", clearProps: "clipPath" });
         next.querySelectorAll(".section-head h2,.showcase-title").forEach((h) => {
           if (h.children.length) return;
@@ -75,22 +102,26 @@
         });
         G.from([...next.querySelectorAll(".info-card,.tip-card,.type-card,.card-surface,.turn-step-btn")].slice(0, 20), { y: 36, opacity: 0, stagger: .05, duration: .7, ease: "back.out(1.3)", clearProps: "transform,opacity" });
       }
+      if (focusHeading) {
+        const head = next.querySelector("h1, h2");
+        if (head) { head.setAttribute("tabindex", "-1"); head.focus({ preventScroll: true }); }
+      }
       if (id === "karten" && !$("#cardGrid").children.length) searchCards();
     };
     const old = cur && document.getElementById(cur);
     cur = id; history.replaceState(null, "", "#" + id);
-    if (old && G && !reduce) {
+    if (old && G && !reduce()) {
       G.to(old, { opacity: 0, y: -14, duration: .22, onComplete: () => { G.set(old, { clearProps: "opacity,transform" }); show(); } });
     } else show();
   }
-  window.mtgGo = go;
+  window.mtgGo = (id) => go(id, true);
   document.addEventListener("click", (e) => {
     const a = e.target.closest('a[href^="#"]');
     if (!a) return;
     const id = a.getAttribute("href").slice(1);
-    if (document.getElementById(id)?.classList.contains("page")) { e.preventDefault(); go(id); }
+    if (document.getElementById(id)?.classList.contains("page")) { e.preventDefault(); go(id, true); }
   });
-  addEventListener("hashchange", () => { const h = location.hash.slice(1); if (ACC[h]) go(h); });
+  addEventListener("hashchange", () => { const h = location.hash.slice(1); if (ACC[h]) go(h, true); });
 
   /* Scryfall */
   let last = 0;
@@ -118,14 +149,14 @@
       <p class="meta">${esc(c.type)} · ${esc(c.set)} · ${esc(c.rarity)}</p><p>${esc(c.text).replace(/\n/g, "<br>")}</p>
       <div class="modal-actions"><a class="btn btn-secondary btn-sm" href="${esc(c.uri)}" target="_blank" rel="noopener">Scryfall</a><button type="button" class="btn btn-ghost btn-sm" id="mClose" aria-label="${esc(t("modalClose"))}">×</button></div></div></div>`;
     m.classList.add("open");
-    if (G && !reduce) G.fromTo(".box", { scale: .85, opacity: 0 }, { scale: 1, opacity: 1, duration: .35, ease: "power2.out" });
+    if (G && !reduce()) G.fromTo(".box", { scale: .85, opacity: 0 }, { scale: 1, opacity: 1, duration: .35, ease: "power2.out" });
     $("#mClose").onclick = closeModal;
     $("#mClose").focus();
   }
   function closeModal() {
     const m = $("#modal");
     const done = () => { m.classList.remove("open"); m.innerHTML = ""; if (opener && opener.focus) opener.focus(); };
-    if (G && !reduce) G.to(".box", { scale: .9, opacity: 0, duration: .2, onComplete: done }); else done();
+    if (G && !reduce()) G.to(".box", { scale: .9, opacity: 0, duration: .2, onComplete: done }); else done();
   }
   $("#modal").addEventListener("click", (e) => e.target.id === "modal" && closeModal());
   addEventListener("keydown", (e) => {
@@ -185,13 +216,22 @@
         d.innerHTML = `<img loading="lazy" src="${esc(c.img)}" alt="">`;
         d.onclick = () => openModal(c); g.append(d);
       });
-      if (G && !reduce) G.from([...g.children].slice(from), { y: 30, opacity: 0, stagger: .03, duration: .6, ease: "power2.out", clearProps: "transform,opacity" });
+      if (G && !reduce()) G.from([...g.children].slice(from), { y: 30, opacity: 0, stagger: .03, duration: .6, ease: "power2.out", clearProps: "transform,opacity" });
     } catch (err) {
       if (seq !== searchSeq) return;
       g.innerHTML = `<p class="msg">${esc(err.message)}. ${esc(t("cardsRetry"))}</p>`; $("#cardMore").hidden = true;
     }
   }
   $("#cardGo").onclick = () => searchCards();
+  // Sprung aus dem Lexikon: „Karten mit diesem Begriff“
+  window.mtgShowCards = (q) => {
+    cols.clear(); kw = null;
+    $$("#cardManas .chip, #cardKw .chip").forEach((x) => { x.classList.remove("active"); x.setAttribute("aria-pressed", "false"); });
+    $("#cardQ").value = q;
+    const hadCards = $("#cardGrid").children.length > 0;
+    if (cur === "karten") searchCards();
+    else { go("karten", true); if (hadCards) searchCards(); }
+  };
   $("#cardQ").addEventListener("keydown", (e) => e.key === "Enter" && searchCards());
   $("#cardMore").onclick = () => searchCards(true);
 
@@ -207,7 +247,7 @@
       $("#scard").append(img);
       $("#sbg").style.backgroundImage = `url(${c.art})`;
       $("#stitle").textContent = c.name;
-      if (G && !reduce) {
+      if (G && !reduce()) {
         G.fromTo(img, { x: 120 * dir, opacity: 0 }, { x: 0, opacity: 1, duration: .9, ease: "power3.out" });
         if (old) G.to(old, { x: -120 * dir, opacity: 0, duration: .6, onComplete: () => old.remove() });
         G.fromTo("#sbg", { scale: 1.15, opacity: .3 }, { scale: 1, opacity: 1, duration: 1.4 });
@@ -215,7 +255,11 @@
       } else if (old) old.remove();
     };
   }
-  const auto = () => { clearInterval(timer); if (!reduce) timer = setInterval(() => document.hidden || cur !== "start" || showAt(si + 1), 6500); };
+  let showcaseFocus = false;
+  const auto = () => { clearInterval(timer); if (!reduce()) timer = setInterval(() => document.hidden || cur !== "start" || showcaseFocus || reduce() || showAt(si + 1), 6500); };
+  document.addEventListener("mtg:motion", () => { if (S.length) auto(); });
+  $("#showcase")?.addEventListener("focusin", () => { showcaseFocus = true; });
+  $("#showcase")?.addEventListener("focusout", () => { showcaseFocus = false; });
   $("#sn").onclick = () => { if (S.length) { showAt(si + 1); auto(); } };
   $("#sp").onclick = () => { if (S.length) { showAt(si - 1, -1); auto(); } };
   addEventListener("keydown", (e) => {
@@ -231,7 +275,7 @@
   /* Start */
   const h = location.hash.slice(1);
   go(ACC[h] ? h : "start");
-  if (G && !reduce) G.from(".hero h1", { opacity: 0, y: 30, duration: 1.2, ease: "power3.out", delay: .2 });
+  if (G && !reduce()) G.from(".hero h1", { opacity: 0, y: 30, duration: 1.2, ease: "power3.out", delay: .2 });
   }
   // Fällt irgendetwas aus, bleibt der Inhalt trotzdem sichtbar (alle Seiten untereinander statt leerer Seite).
   try { init(); } catch (e) { document.documentElement.classList.remove("tabs-on"); console.error("magic.js:", e); }

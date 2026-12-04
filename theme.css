@@ -67,3 +67,7 @@ body::after{content:"";position:fixed;inset:0;z-index:400;pointer-events:none;op
 #scard::before{content:"";position:absolute;inset:-70%;z-index:-1;border-radius:50%;filter:blur(20px);background:conic-gradient(from 0deg,transparent,rgba(255,106,77,.3),transparent 18%,transparent 50%,rgba(201,48,44,.3),transparent 68%);animation:spin 22s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.orb,.text-ember,#scard::before,#circle{animation:none}#circle circle,#circle polygon,#circle line{animation:none;stroke-dashoffset:0}}
+/* Schalter „Animationen anhalten“ im Header (gleiche Wirkung wie prefers-reduced-motion) */
+.motion-off .orb,.motion-off .text-ember,.motion-off #scard::before,.motion-off #circle{animation:none}
+.motion-off #circle circle,.motion-off #circle polygon,.motion-off #circle line{animation:none;stroke-dashoffset:0}
+.motion-off *,.motion-off *::before,.motion-off *::after{transition:none!important}

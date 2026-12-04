@@ -248,6 +248,9 @@
       const on = el.dataset.zone === activeZone;
       el.classList.toggle("active", on);
       el.setAttribute("aria-pressed", String(on));
+      // Nur Zonen ohne sichtbaren Text (Illustration) brauchen einen eigenen Namen (WCAG 4.1.2 / 2.5.3)
+      const z = CARD_ANATOMY[el.dataset.zone];
+      if (z && !el.textContent.trim()) el.setAttribute("aria-label", z[currentLang].title);
     });
     const info = CARD_ANATOMY[activeZone] && CARD_ANATOMY[activeZone][currentLang];
     if (info) {
@@ -480,6 +483,15 @@
     return t.kwTypeKeyword;
   }
 
+  // Scryfall-Suche für „Karten mit diesem Begriff“ (Schlüsselwörter/-aktionen über keyword:, Fähigkeitswörter über den Kartentext)
+  function scryQuery(kw) {
+    if (kw.type === "term") return "";
+    if (/^(Tap and Untap|∞ \(Infinity\)|Doctor's companion)$/.test(kw.en)) return "";
+    if (kw.type === "abilityword") return `o:"${kw.en.toLowerCase()} —"`;
+    const name = kw.en.replace(/ \[X\]$| [XN]$/, "").replace(/^Protection from$/, "Protection").split(" and ")[0];
+    return `keyword:"${name.toLowerCase()}"`;
+  }
+
   function renderKeywordFilters() {
     if (!keywordFilters) return;
     const t = ui();
@@ -539,6 +551,7 @@
           </div>
           <p class="kw-desc">${escapeHtml(pick(kw.desc))}</p>
           ${kw.tip ? `<div class="kw-tip"><strong>${escapeHtml(texts.tipPrefix)}</strong> ${escapeHtml(pick(kw.tip))}</div>` : ""}
+          ${scryQuery(kw) ? `<button type="button" class="kw-cards" data-scry="${escapeHtml(scryQuery(kw))}">${escapeHtml(texts.kwShowCards)} →</button>` : ""}
         </article>
       `;
     }).join("");
@@ -560,6 +573,15 @@
       activeCategoryKey = btn.dataset.catKey;
       renderKeywordFilters();
       renderKeywords();
+    });
+  }
+
+  if (keywordsGrid) {
+    keywordsGrid.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-scry]");
+      if (!btn) return;
+      if (window.mtgShowCards) window.mtgShowCards(btn.dataset.scry);
+      else window.open("https://scryfall.com/search?q=" + encodeURIComponent(btn.dataset.scry), "_blank", "noopener");
     });
   }
 

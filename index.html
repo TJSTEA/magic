@@ -4,19 +4,26 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MTG Kompendium — Magic: The Gathering Grundlagen, Keywords &amp; Commander</title>
-  <meta name="description" content="Der vollständige zweisprachige Leitfaden (DE/EN) für Magic: The Gathering: Spielregeln, Zugablauf, Schlüsselwörter, Commander-Deckbau und Tipps für neue Spieler." />
+  <meta name="description" content="Zweisprachiger Leitfaden (DE/EN) für Magic: The Gathering: alle 336 Schlüsselwörter nach den offiziellen Regeln, Zugablauf, Commander-Deckbau, Kartenregister und Tipps für neue Spieler." />
   <meta name="theme-color" content="#0a0506" />
-  <script>document.documentElement.classList.add("tabs-on");addEventListener("error",function(e){if(/magic\.js/.test(e.filename||""))document.documentElement.classList.remove("tabs-on");});</script>
+  <script>document.documentElement.classList.add("tabs-on");try{var m=localStorage.getItem("mtg_motion");if(m==="off"||(m===null&&matchMedia("(prefers-reduced-motion: reduce)").matches))document.documentElement.classList.add("motion-off");}catch(e){}addEventListener("error",function(e){if(/magic\.js/.test(e.filename||""))document.documentElement.classList.remove("tabs-on");});</script>
   <meta property="og:type" content="website" />
   <meta property="og:title" content="MTG Kompendium — Magic: The Gathering Grundlagen, Keywords &amp; Commander" />
   <meta property="og:description" content="Zweisprachiger Leitfaden (DE/EN) für Magic: The Gathering: Spielregeln, Zugablauf, Schlüsselwörter, Commander-Deckbau und Tipps für neue Spieler." />
   <meta property="og:locale" content="de_DE" />
+  <meta property="og:url" content="https://tjstea.github.io/magic/" />
+  <meta property="og:image" content="https://tjstea.github.io/magic/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="MTG Kompendium – alle 336 Schlüsselwörter, Zugablauf, Commander-Deckbau, Kartenregister" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="canonical" href="https://tjstea.github.io/magic/" />
   <link rel="icon" href="favicon.svg?v=2d522404" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=37e8a063" />
-  <link rel="stylesheet" href="theme.css?v=a886dea8" />
+  <link rel="stylesheet" href="styles.css?v=ced369e0" />
+  <link rel="stylesheet" href="theme.css?v=018c05e4" />
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="skipLink">Zum Inhalt springen</a>
@@ -64,6 +71,7 @@
       </nav>
 
       <div class="header-controls">
+        <button type="button" class="motion-toggle" id="motionToggle" aria-pressed="false" aria-label="Animationen anhalten" title="Animationen anhalten"><span aria-hidden="true">❚❚</span></button>
         <div class="lang-switch" id="langSwitch" role="group" aria-label="Sprache wählen / Language" data-i18n-aria="ariaLang">
           <button type="button" class="lang-btn active" data-lang="de">DE</button>
           <button type="button" class="lang-btn" data-lang="en">EN</button>
@@ -76,6 +84,7 @@
     </div>
   </header>
 
+  <main id="main">
   <!-- Hero Section -->
   <section id="start" class="hero page">
     <div class="container hero-grid">
@@ -154,7 +163,6 @@
     </div>
   </section>
 
-  <main id="main">
     <!-- SECTION 1: GRUNDLAGEN -->
     <section id="grundlagen" class="section page">
       <div class="container">
@@ -542,11 +550,11 @@
     </div>
   </footer>
 
-  <script src="data.js?v=7e6de914"></script>
+  <script src="data.js?v=85add078"></script>
   <script src="keywords.js?v=6b8412c0"></script>
-  <script src="app.js?v=bfbfd989"></script>
+  <script src="app.js?v=090b4052"></script>
   <!-- GSAP (optional): ohne das Skript funktioniert die Seite weiter, nur ohne Übergangsanimationen -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="magic.js?v=b9c5ba9d" onerror="document.documentElement.classList.remove('tabs-on')"></script>
+  <script src="magic.js?v=466ba571" onerror="document.documentElement.classList.remove('tabs-on')"></script>
 </body>
 </html>
