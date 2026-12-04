@@ -4,6 +4,7 @@
    Übergangsanimationen. */
 (() => {
   "use strict";
+  function init() {
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => [...document.querySelectorAll(s)];
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -231,4 +232,7 @@
   const h = location.hash.slice(1);
   go(ACC[h] ? h : "start");
   if (G && !reduce) G.from(".hero h1", { opacity: 0, y: 30, duration: 1.2, ease: "power3.out", delay: .2 });
+  }
+  // Fällt irgendetwas aus, bleibt der Inhalt trotzdem sichtbar (alle Seiten untereinander statt leerer Seite).
+  try { init(); } catch (e) { document.documentElement.classList.remove("tabs-on"); console.error("magic.js:", e); }
 })();

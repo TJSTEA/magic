@@ -9,6 +9,7 @@
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
+const crypto = require("crypto");
 
 const ROOT = path.join(__dirname, "..");
 const htmlPath = path.join(ROOT, "index.html");
@@ -85,6 +86,18 @@ while ((m = openTag.exec(html))) {
 }
 out += html.slice(last);
 html = out;
+
+// Cache-Busting: lokale CSS/JS/SVG-Dateien bekommen ?v=<Inhalts-Hash>, damit Browser nach jeder
+// Änderung (GitHub Pages cacht ~10 Min.) garantiert die neue Datei laden.
+html = html.replace(/((?:href|src)=")([^"?:#]+\.(?:css|js|svg))(?:\?v=[0-9a-f]+)?(")/g, (m, a, file, c) => {
+  const full = path.join(ROOT, file);
+  if (!fs.existsSync(full)) {
+    problems.push(`Asset fehlt: ${file}`);
+    return m;
+  }
+  const hash = crypto.createHash("sha1").update(fs.readFileSync(full)).digest("hex").slice(0, 8);
+  return `${a}${file}?v=${hash}${c}`;
+});
 
 // <title>
 html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escText(de.pageTitle)}</title>`);

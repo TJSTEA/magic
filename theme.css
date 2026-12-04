@@ -12,7 +12,7 @@ h1,h2,h3,h4,.brand-title,.btn,.main-nav a,.chip,.step-title,.hero-badge{font-fam
 #embers{position:fixed;inset:0;z-index:-1;pointer-events:none}
 
 /* Tabs (Seiten) */
-.page{display:none;min-height:72vh}.page.on{display:block}
+.page{min-height:72vh}.tabs-on .page{display:none}.tabs-on .page.on{display:block}
 .site-header{background:linear-gradient(#1a0709,#0b0405);border-bottom:1px solid var(--border)}
 .brand-title{white-space:nowrap}
 .main-nav{flex-wrap:nowrap}
