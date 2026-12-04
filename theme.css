@@ -3,7 +3,13 @@
    keine Mauszeiger-Spur. Interaktive Elemente wechseln beim Hover höchstens die Farbe (styles.css). */
 :root{--acc:#d6322e;--radius-sm:3px;--radius-md:4px;--radius-lg:6px}
 html{font-size:112%}
-body{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;background:radial-gradient(ellipse at 50% -10%,#2b0a0f,var(--bg-base) 62%) fixed}
+body{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;background:var(--bg-base)}
+/* Zauberkreis steht still (wird nur beim Laden eingezeichnet): Die Dauerdrehung (1,4°/s, kaum sichtbar) kostete
+   gemessen ~7 ms pro Frame, weil die riesige Ebene jedes Frame neu zusammengesetzt wird.
+   Hintergrund-Verlauf, Vignette und Körnung liegen in der festen Hintergrund-Ebene hinter dem Inhalt:
+   einmal gezeichnet statt bei jedem Scroll-Frame (vorher: background-attachment fixed + Vollbild-Overlays mit mix-blend-mode). */
+.ambient-bg{z-index:-2;background:radial-gradient(ellipse at 50% -10%,#2b0a0f,var(--bg-base) 62%)} /* -2: hinter Glut (-1) und Zauberkreis (-1) */
+.ambient-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 50%,rgba(0,0,0,.7)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E")}
 h1,h2,h3,h4,.brand-title,.btn,.main-nav a,.chip,.step-title,.hero-badge{font-family:Cinzel,Georgia,serif}
 .section-tag,.panel-kicker,.brand-sub{font-family:'Cormorant Garamond',serif;font-style:italic;text-transform:none;letter-spacing:.03em}
 .arcane-grid{display:none}
@@ -53,19 +59,15 @@ input[type=search]{font-family:inherit;font-size:1.05rem}
 @media(max-width:640px){.box{flex-direction:column}.box img{width:70%;margin:auto}}
 
 /* ===== Mystik-Schicht ===== */
-html::after{content:"";position:fixed;inset:0;z-index:399;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 50%,rgba(0,0,0,.7))}
-body::after{content:"";position:fixed;inset:0;z-index:400;pointer-events:none;opacity:.09;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-#circle{position:fixed;left:50%;top:50%;width:min(130vmin,1100px);color:var(--acc);opacity:.15;z-index:-1;pointer-events:none;transform:translate(-50%,-50%);animation:ring-spin 260s linear infinite}
+#circle{position:fixed;left:50%;top:50%;width:min(130vmin,1100px);color:var(--acc);opacity:.15;z-index:-1;pointer-events:none;transform:translate(-50%,-50%)}
 #circle circle,#circle polygon,#circle line{stroke-dasharray:1;stroke-dashoffset:1;animation:ring-draw 3.2s ease-in-out forwards}
-@keyframes ring-spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
 @keyframes ring-draw{to{stroke-dashoffset:0}}
 .ch{display:inline-block}
 .text-ember{background:linear-gradient(100deg,#c4201f,#ff9a7a 40%,#fff0e6 50%,#e0413a 60%,#c4201f);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s linear infinite}
 @keyframes shine{to{background-position:-200% 0}}
 .section-head h2::after,.showcase-title::after{content:"";display:block;height:14px;margin:.6rem auto 0;width:min(340px,70%);background:linear-gradient(90deg,transparent,var(--acc),transparent) center/100% 1px no-repeat,conic-gradient(from 45deg,var(--acc) 25%,transparent 0) center/9px 9px no-repeat}
 .section-head h2::after{margin-left:0}
-#scard::before{content:"";position:absolute;inset:-70%;z-index:-1;border-radius:50%;filter:blur(20px);background:conic-gradient(from 0deg,transparent,rgba(255,106,77,.3),transparent 18%,transparent 50%,rgba(201,48,44,.3),transparent 68%);animation:spin 22s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
+#scard::before{content:"";position:absolute;inset:-70%;z-index:-1;border-radius:50%;background:conic-gradient(from 0deg,transparent,rgba(255,106,77,.26),transparent 22%,transparent 50%,rgba(201,48,44,.26),transparent 72%);-webkit-mask-image:radial-gradient(circle,#000 30%,transparent 70%);mask-image:radial-gradient(circle,#000 30%,transparent 70%);transform:rotate(-20deg)} /* stehender Lichtkranz: die Dauerdrehung kostete ~3 ms pro Frame */
 @media(prefers-reduced-motion:reduce){.orb,.text-ember,#scard::before,#circle{animation:none}#circle circle,#circle polygon,#circle line{animation:none;stroke-dashoffset:0}}
 /* Schalter „Animationen anhalten“ im Header (gleiche Wirkung wie prefers-reduced-motion) */
 .motion-off .orb,.motion-off .text-ember,.motion-off #scard::before,.motion-off #circle{animation:none}

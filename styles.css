@@ -161,25 +161,26 @@ p a, li a { color: var(--red-bright); text-decoration: underline; text-underline
   background-size: 100% 100%, 48px 48px, 48px 48px;
 }
 
+/* Glut-Kugeln: weiche Radialverläufe statt filter: blur() – sieht gleich aus, kostet aber kein
+   Neuzeichnen pro Frame (Animation nur über transform, läuft auf der Grafikkarte). */
 .orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(130px);
   opacity: 0.2;
+  will-change: transform;
 }
 
-.orb-a { width: 520px; height: 520px; background: #b3171c; top: -170px; right: -110px; }
-.orb-b { width: 520px; height: 520px; background: #5c0d12; bottom: 18%; left: -190px; opacity: 0.26; }
-.orb-c { width: 440px; height: 440px; background: #3a070b; bottom: -170px; right: 10%; opacity: 0.3; }
-.orb-d { width: 340px; height: 340px; background: #e0412f; top: 44%; right: -150px; opacity: 0.08; }
+.orb-a { width: 780px; height: 780px; background: radial-gradient(circle, #b3171c 0%, rgba(179, 23, 28, 0.45) 30%, transparent 68%); top: -300px; right: -240px; }
+.orb-b { width: 780px; height: 780px; background: radial-gradient(circle, #5c0d12 0%, rgba(92, 13, 18, 0.45) 30%, transparent 68%); bottom: calc(18% - 130px); left: -320px; opacity: 0.26; }
+.orb-c { width: 700px; height: 700px; background: radial-gradient(circle, #3a070b 0%, rgba(58, 7, 11, 0.45) 30%, transparent 68%); bottom: -300px; right: calc(10% - 130px); opacity: 0.3; }
+.orb-d { width: 600px; height: 600px; background: radial-gradient(circle, #e0412f 0%, rgba(224, 65, 47, 0.45) 30%, transparent 68%); top: calc(44% - 130px); right: -280px; opacity: 0.08; }
 
 /* Header & Navigation */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(8, 4, 5, 0.92);
-  backdrop-filter: blur(14px);
+  background: rgba(8, 4, 5, 0.97); /* kein backdrop-filter: war unsichtbar, aber sehr teuer beim Scrollen */
   border-bottom: 1px solid var(--border);
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
 }
@@ -327,7 +328,6 @@ p a, li a { color: var(--red-bright); text-decoration: underline; text-underline
   border-radius: var(--radius-lg);
   padding: 1.55rem;
   box-shadow: var(--shadow);
-  backdrop-filter: blur(10px);
 }
 
 .mtg-frame {

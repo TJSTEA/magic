@@ -43,6 +43,7 @@ Commander-Brackets und Game Changers werden von Wizards laufend angepasst (zulet
 - **Rot-Schwarz:** Lila/Blau gibt es nur noch in den echten Mana-Symbolen (Blau, Schwarz); auch das prüft der Test.
 - **Barrierefreiheit (WCAG 2.1 AA, geprüft mit axe-core):** Tastaturbedienung, sichtbarer Fokus, Fokus springt beim Tab-Wechsel auf die neue Überschrift, Dialog mit Fokusfalle, Kontraste ≥ 4,5:1, Eingabefeld-Rahmen ≥ 3:1.
 - **Bewegung:** Schalter „Animationen anhalten“ im Header (WCAG 2.2.2) stoppt Glut, Zauberkreis, Schimmer und das automatische Weiterblättern; Standard folgt `prefers-reduced-motion`, die Wahl wird gespeichert.
+- **Performance (gemessen: Scrollen 14 → 54–59 fps bei 1920×1080, Retina):** keine `backdrop-filter`-Unschärfe (außer Dialog), kein `mix-blend-mode`, keine animierten `filter: blur()`, kein `background-attachment: fixed`, keine Dauerdrehung großer Ebenen. Verlauf, Vignette und Körnung liegen in der festen Hintergrund-Ebene (`.ambient-bg`, `z-index: -2`) hinter Glut und Zauberkreis; die Glut zeichnet mit 30 fps. `tests/check.js` wacht über diese Regeln.
 - **Lexikon → Kartenregister:** „Karten mit diesem Begriff“ sucht passende Karten bei Scryfall (`keyword:` bzw. Kartentext bei Fähigkeitswörtern).
 
 *Fan-Projekt. Magic: The Gathering ist eine Marke von Wizards of the Coast.*

@@ -17,21 +17,24 @@
   const cv = $("#embers");
   if (cv) {
     const cx = cv.getContext("2d"), P = [];
-    let W, H, running = false;
+    let W, H, running = false, lastDraw = 0;
     const size = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; };
     size(); addEventListener("resize", size);
     for (let i = 0; i < 70; i++) P.push({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: Math.random() * 2 + .6, v: Math.random() * .55 + .15, a: Math.random() * 6.3 });
     const tick = (ms) => {
       if (reduce() || document.hidden) { running = false; cx.clearRect(0, 0, W, H); return; }
+      requestAnimationFrame(tick);
+      if (ms - lastDraw < 32) return; // 30 fps genügen für langsam steigende Funken (halbe Zeichenarbeit)
+      const dt = Math.min(3, (ms - lastDraw) / 16.7); // Geschwindigkeit unabhängig von der Bildrate
+      lastDraw = ms;
       const s = ms / 1000;
       cx.clearRect(0, 0, W, H); cx.fillStyle = "#ff6a4d";
       for (const p of P) {
-        p.y -= p.v; p.x += Math.sin(s * .8 + p.a) * .35;
+        p.y -= p.v * dt; p.x += Math.sin(s * .8 + p.a) * .35 * dt;
         if (p.y < -6) { p.y = H + 6; p.x = Math.random() * W; }
         cx.globalAlpha = .15 + .45 * Math.abs(Math.sin(s * 1.4 + p.a));
         cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.3); cx.fill();
       }
-      requestAnimationFrame(tick);
     };
     const start = () => { if (!running && !reduce() && !document.hidden) { running = true; requestAnimationFrame(tick); } };
     document.addEventListener("visibilitychange", start);
@@ -250,7 +253,7 @@
       if (G && !reduce()) {
         G.fromTo(img, { x: 120 * dir, opacity: 0 }, { x: 0, opacity: 1, duration: .9, ease: "power3.out" });
         if (old) G.to(old, { x: -120 * dir, opacity: 0, duration: .6, onComplete: () => old.remove() });
-        G.fromTo("#sbg", { scale: 1.15, opacity: .3 }, { scale: 1, opacity: 1, duration: 1.4 });
+        G.fromTo("#sbg", { opacity: .3 }, { opacity: 1, duration: 1.4 }); // nur Deckkraft: Skalieren des weichgezeichneten Bildes kostete jedes Frame ein Neuzeichnen
         G.fromTo("#stitle", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: .8, delay: .3 });
       } else if (old) old.remove();
     };

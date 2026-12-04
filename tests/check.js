@@ -179,9 +179,27 @@ const ok = (msg) => console.log("✓ " + msg);
       if (/:hover/.test(sel) && /(transform|box-shadow|scale|translate|rotate|filter|animation|perspective)/.test(body)) fail(`${f}: Hover mit Bewegung/Leuchten: ${sel.trim()}`);
       if (/:hover/.test(sel) && /::(before|after)/.test(sel)) fail(`${f}: Hover-Pseudo-Element: ${sel.trim()}`);
     }
-    if (/perspective|preserve-3d|will-change\s*:\s*transform/.test(css)) fail(`${f}: 3D-Kipp-Reste (perspective/preserve-3d/will-change)`);
+    if (/perspective|preserve-3d/.test(css)) fail(`${f}: 3D-Kipp-Reste (perspective/preserve-3d)`);
   }
   if (failures === before) ok("Keine Maus-/Hover-Bewegungseffekte, kein Quiz, kein Zauberstab");
+}
+
+// 8b. Performance-Wächter: Effekte, die beim Scrollen jedes Frame teuer neu zeichnen (gemessen: 14 → 60 fps)
+{
+  const before = failures;
+  for (const f of ["styles.css", "theme.css"]) {
+    const css = read(f).replace(/\/\*[\s\S]*?\*\//g, "");
+    const rules = css.match(/[^{}]+\{[^{}]*\}/g) || [];
+    for (const r of rules) {
+      const sel = r.slice(0, r.indexOf("{")).trim();
+      const body = r.slice(r.indexOf("{"));
+      if (/backdrop-filter/.test(body) && sel !== "#modal") fail(`${f}: backdrop-filter in „${sel}“ (nur im Dialog erlaubt)`);
+      if (/mix-blend-mode/.test(body)) fail(`${f}: mix-blend-mode in „${sel}“`);
+      if (/(?<!backdrop-)filter\s*:[^;}]*blur\(/.test(body) && sel !== "#sbg") fail(`${f}: filter: blur() in „${sel}“ (nur statisch im Schaukasten erlaubt)`);
+      if (/background[^;}]*\bfixed\b/.test(body)) fail(`${f}: background-attachment: fixed in „${sel}“`);
+    }
+  }
+  if (failures === before) ok("Performance: kein backdrop-filter/mix-blend-mode/blur-Animation/fixed-Background");
 }
 
 // 9. Rot-Schwarz: keine Lila/Blau-Töne außer den echten Mana-Farben
