@@ -1,0 +1,43 @@
+# MTG Kompendium
+
+Zweisprachiger (DE/EN) Lernleitfaden für Magic: The Gathering — Grundlagen, Zugablauf, Schlüsselwort-Lexikon, Commander-Deckbau-Planer und ein Kartenregister mit Live-Daten von Scryfall. Reine statische Seite ohne Build.
+
+**Externe Dienste (optional):** Google Fonts (Cinzel, Cormorant Garamond), GSAP von cdnjs (nur Übergangsanimationen — ohne GSAP funktioniert alles weiter) und die Scryfall-API (Kartenregister und Schaukasten). Ohne Internet bleibt der Rest der Seite voll nutzbar.
+
+**Starten:** `index.html` im Browser öffnen (oder `python3 -m http.server` im Ordner).
+
+## Struktur
+
+| Datei | Inhalt |
+|---|---|
+| `index.html` | Seitengerüst; die deutschen Texte stehen als statischer Fallback darin (SEO, Lesen ohne JavaScript) |
+| `app.js` | Rendering, Sprachumschalter, Lexikon-Suche, Deck-Planer |
+| `magic.js` | Seiten-Tabs, Glut-Hintergrund, Zauberkreis, Scryfall-Kartenregister, Schaukasten |
+| `data.js` | UI-Texte (`UI_STRINGS`, DE/EN), Farben, Kartentypen, Zugphasen, Commander-Daten, Tipps |
+| `keywords.js` | Lexikon (Schlüsselwörter, -aktionen, Regelbegriffe) |
+| `styles.css` | Basis-Layout und Komponenten im Rot-Schwarz-Theme |
+| `theme.css` | Schrift, Tabs, Schaukasten, Kartenregister, Atmosphäre (liegt über `styles.css`) |
+| `tools/sync-static.js` | Schreibt die deutschen Texte aus `data.js` in `index.html` |
+| `tests/check.js` | Konsistenz-Prüfung (i18n, Daten, Presets, veraltete Begriffe, Maus-Effekte, Farbpalette) |
+
+## Inhalte ändern
+
+1. Text in `data.js` / `keywords.js` ändern (immer **DE und EN**).
+2. `node tools/sync-static.js` — aktualisiert die statischen Texte in `index.html`.
+3. `node tests/check.js` — muss grün sein.
+
+Neues Schlüsselwort: Eintrag in `keywords.js` mit `de`, `en`, `alias` (umgangssprachliche Namen, die die Suche finden soll), `type` (`keyword` | `action` | `term` | `abilityword`), `cat`, `desc`, `tip`.
+
+## Quellen und Stand
+
+Deutsche Begriffe folgen den **Ausführlichen Regeln** (Stand 6. November 2026, deutsche Fassung auf magic.freizeitspieler.de). Beispiele, in denen Umgangssprache abweicht: Flugfähigkeit (nicht „Fliegen“), Verhüllt (Shroud), Anstacheln (Goad), Millen (Mill), Startphase, Abnötigen (Extort). Die Umgangssprache bleibt als `alias` über die Suche auffindbar.
+
+Commander-Brackets und Game Changers werden von Wizards laufend angepasst (zuletzt als Beta mit Stand Februar 2026). Der Abschnitt „Regel 0“ verlinkt die offizielle Ankündigung — bitte bei größeren Änderungen dort gegenprüfen.
+
+## Design-Entscheidungen
+
+- **Keine Maus-Effekte:** keine Mauszeiger-Spur, kein Kippen/Skalieren/Holo-Glanz, kein Hover-Leuchten. Interaktive Elemente wechseln beim Hover höchstens die Farbe. Die Kartenanatomie reagiert auf Klick/Tippen/Tastatur. `tests/check.js` schlägt an, wenn ein Zeiger-Ereignis oder eine Hover-Bewegung zurückkehrt.
+- **Rot-Schwarz:** Lila/Blau gibt es nur noch in den echten Mana-Symbolen (Blau, Schwarz); auch das prüft der Test.
+- Tastaturbedienung und sichtbarer Fokus; Tabs mit Pfeiltasten; `prefers-reduced-motion` wird beachtet.
+
+*Fan-Projekt. Magic: The Gathering ist eine Marke von Wizards of the Coast.*
