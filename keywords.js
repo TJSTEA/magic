@@ -1,6 +1,9 @@
 /* keywords.js — MTG Kompendium.
    Vollständig nach den Comprehensive Rules vom 6. Nov. 2026: 195 Schlüsselwortfähigkeiten (702), 71 Schlüsselwortaktionen (701),
-   66 Fähigkeitswörter (207.2c). Deutsche Namen nach den Ausführlichen Regeln (Regelnummer-Zuordnung).
+   66 Fähigkeitswörter (207.2c).
+   Dazu: Varianten (z. B. Megamorph), vordefinierte Spielsteine (111.10), Bezeichnungen/Marken/Kartenarten (1xx/7xx),
+   Anekdotenelemente (207.2d, z. B. Meister-Ruf) und „Verdorben“ (Fähigkeitswort, fehlt in 207.2c → inCR: false).
+   scry: eigene Scryfall-Suche für „Karten mit diesem Begriff“ (null = keine). Deutsche Namen nach den Ausführlichen Regeln (Regelnummer-Zuordnung).
    core: true = Grundwissen mit Praxis-Tipp; core: false = Register-Eintrag (eigene Kurzerklärung, ohne Tipp). */
 const KEYWORD_CATEGORIES = {
   "combat": {
@@ -54,9 +57,20 @@ const KEYWORD_CATEGORIES = {
   "reg-abilitywords": {
     "de": "Fähigkeitswörter",
     "en": "Ability words"
+  },
+  "reg-flavor": {
+    "de": "Anekdotenelemente (Flavor-Wörter)",
+    "en": "Flavor words"
+  },
+  "reg-tokens": {
+    "de": "Vordefinierte Spielsteine",
+    "en": "Predefined tokens"
+  },
+  "reg-designations": {
+    "de": "Bezeichnungen, Marken & Kartenarten",
+    "en": "Designations, counters & card frames"
   }
 };
-
 const KEYWORD_CATEGORY_ORDER = [
   "combat",
   "protect",
@@ -70,9 +84,11 @@ const KEYWORD_CATEGORY_ORDER = [
   "collab",
   "reg-abilities",
   "reg-actions",
-  "reg-abilitywords"
+  "reg-abilitywords",
+  "reg-flavor",
+  "reg-tokens",
+  "reg-designations"
 ];
-
 const KEYWORDS = [
   {
     "de": "Flugfähigkeit",
@@ -5013,5 +5029,775 @@ const KEYWORDS = [
       "en": "Triggers whenever this or another Ally enters under your control."
     },
     "tip": null
+  },
+  {
+    "de": "Anekdotenelement",
+    "en": "Flavor word",
+    "alias": [
+      "Flavor-Wort",
+      "Flavorwort",
+      "Flavor word"
+    ],
+    "type": "term",
+    "cat": "reg-flavor",
+    "rule": "207.2d",
+    "core": false,
+    "desc": {
+      "de": "Kursives Wort vor einer Fähigkeit, das sie nur stimmungsvoll benennt – ohne Regelbedeutung und ohne Eintrag im Regelwerk. Anders als Fähigkeitswörter steht es meist nur auf einer einzigen Karte.",
+      "en": "An italic word before an ability that only names it for flavor — no rules meaning and not listed in the rules. Unlike ability words, it usually appears on a single card."
+    },
+    "tip": null
+  },
+  {
+    "de": "Meister-Ruf",
+    "en": "Grand Summon",
+    "alias": [
+      "Grand Summon"
+    ],
+    "type": "term",
+    "cat": "reg-flavor",
+    "rule": "207.2d",
+    "core": false,
+    "desc": {
+      "de": "Anekdotenelement auf „Yuna, Hohes Medium“ (Final Fantasy Commander): {T}: Erzeuge ein Mana beliebiger Farbe. Die nächste Kreatur, die du in diesem Zug wirkst, kommt mit zwei zusätzlichen +1/+1-Marken ins Spiel.",
+      "en": "Flavor word on “Yuna, Grand Summoner” (Final Fantasy Commander): {T}: Add one mana of any color. The next creature spell you cast this turn enters with two additional +1/+1 counters."
+    },
+    "tip": null,
+    "scry": "keyword:\"grand summon\""
+  },
+  {
+    "de": "Verdorben",
+    "en": "Corrupted",
+    "alias": [
+      "Corrupted"
+    ],
+    "type": "abilityword",
+    "cat": "reg-abilitywords",
+    "rule": "207.2c",
+    "core": false,
+    "desc": {
+      "de": "Bonus, solange ein Gegner (oder der betroffene Spieler) drei oder mehr Giftmarken hat. Steht auf Karten aus „Phyrexia: Alles wird eins“, fehlt aber in der Liste der Regel 207.2c.",
+      "en": "Bonus as long as an opponent (or the affected player) has three or more poison counters. Printed in “Phyrexia: All Will Be One”, but missing from the list in rule 207.2c."
+    },
+    "tip": null,
+    "inCR": false
+  },
+  {
+    "de": "Megamorph",
+    "en": "Megamorph",
+    "alias": [],
+    "type": "keyword",
+    "cat": "reg-abilities",
+    "rule": "702.37b",
+    "core": false,
+    "desc": {
+      "de": "Variante von Morph: Wird die verdeckte Kreatur für ihre Megamorph-Kosten aufgedeckt, erhält sie zusätzlich eine +1/+1-Marke.",
+      "en": "Morph variant: when the face-down creature is turned face up for its megamorph cost, it also gets a +1/+1 counter."
+    },
+    "tip": null,
+    "scry": "keyword:\"megamorph\""
+  },
+  {
+    "de": "Multibonus",
+    "en": "Multikicker",
+    "alias": [],
+    "type": "keyword",
+    "cat": "reg-abilities",
+    "rule": "702.33c",
+    "core": false,
+    "desc": {
+      "de": "Variante von Bonus: Die Zusatzkosten dürfen beliebig oft bezahlt werden; der Effekt wächst mit jeder Zahlung.",
+      "en": "Kicker variant: the extra cost can be paid any number of times; the effect grows with each payment."
+    },
+    "tip": null,
+    "scry": "keyword:\"multikicker\""
+  },
+  {
+    "de": "Kommandeur-Ninjutsu",
+    "en": "Commander Ninjutsu",
+    "alias": [],
+    "type": "keyword",
+    "cat": "reg-abilities",
+    "rule": "702.49d",
+    "core": false,
+    "desc": {
+      "de": "Wie Ninjutsu, funktioniert aber auch aus der Kommandozone: Tausche einen ungeblockten Angreifer gegen deinen Kommandeur – ohne Kommandeursteuer.",
+      "en": "Like ninjutsu, but also works from the command zone: swap an unblocked attacker for your commander — without commander tax."
+    },
+    "tip": null,
+    "scry": "keyword:\"commander ninjutsu\""
+  },
+  {
+    "de": "Partner mit [Name]",
+    "en": "Partner with [name]",
+    "alias": [
+      "Partner with",
+      "Partner mit"
+    ],
+    "type": "keyword",
+    "cat": "reg-abilities",
+    "rule": "702.124j",
+    "core": false,
+    "desc": {
+      "de": "Zwei bestimmte legendäre Karten dürfen gemeinsam Kommandeure sein. Kommt eine ins Spiel, darf ein Spieler die andere aus seiner Bibliothek suchen.",
+      "en": "Two specific legendary cards can be commanders together. When one enters, a player may search their library for the other."
+    },
+    "tip": null,
+    "scry": "keyword:\"partner with\""
+  },
+  {
+    "de": "Partner – [Text]",
+    "en": "Partner—[text]",
+    "alias": [],
+    "type": "keyword",
+    "cat": "reg-abilities",
+    "rule": "702.124i",
+    "core": false,
+    "desc": {
+      "de": "Zwei legendäre Karten mit der gleichen „Partner – [Text]“-Fähigkeit dürfen gemeinsam Kommandeure sein, z. B. „Freunde für immer“, „Charakterauswahl“, „Vater & Sohn“ oder „Überlebende“.",
+      "en": "Two legendary cards with the same “Partner—[text]” ability can be commanders together, e.g. “Friends forever”, “Character select”, “Father & son” or “Survivors”."
+    },
+    "tip": null,
+    "scry": "keyword:\"friends forever\""
+  },
+  {
+    "de": "Wähle einen Hintergrund",
+    "en": "Choose a Background",
+    "alias": [
+      "Background",
+      "Hintergrund"
+    ],
+    "type": "keyword",
+    "cat": "reg-abilities",
+    "rule": "702.124k",
+    "core": false,
+    "desc": {
+      "de": "Dein zweiter Kommandeur darf eine legendäre Hintergrund-Verzauberung sein.",
+      "en": "Your second commander may be a legendary Background enchantment."
+    },
+    "tip": null,
+    "scry": "keyword:\"choose a background\""
+  },
+  {
+    "de": "Fluchsicher vor [Eigenschaft]",
+    "en": "Hexproof from [quality]",
+    "alias": [
+      "Hexproof from",
+      "Fluchsicher gegen"
+    ],
+    "type": "keyword",
+    "cat": "reg-abilities",
+    "rule": "702.11d",
+    "core": false,
+    "desc": {
+      "de": "Eingeschränktes Fluchsicher: Nur Zauber und Fähigkeiten von Gegnern mit dieser Eigenschaft (z. B. einer Farbe) können die Karte nicht anzielen.",
+      "en": "Limited hexproof: only spells and abilities opponents control with that quality (e.g. a color) can’t target it."
+    },
+    "tip": null,
+    "scry": "keyword:\"hexproof from\""
+  },
+  {
+    "de": "[Typ]umwandlung",
+    "en": "Typecycling / Landcycling",
+    "alias": [
+      "Typumwandlung",
+      "Landumwandlung",
+      "Landcycling",
+      "Islandcycling",
+      "Inselumwandlung"
+    ],
+    "type": "keyword",
+    "cat": "reg-abilities",
+    "rule": "702.29e",
+    "core": false,
+    "desc": {
+      "de": "Variante von Umwandlung: Wirf die Karte ab und zahle die Kosten, um eine Karte des genannten Typs (z. B. ein Land oder eine Insel) aus deiner Bibliothek auf die Hand zu nehmen.",
+      "en": "Cycling variant: discard the card and pay the cost to search your library for a card of the named type (e.g. a land or an Island)."
+    },
+    "tip": null,
+    "scry": "keyword:\"landcycling\""
+  },
+  {
+    "de": "Doppelgedanke",
+    "en": "Double Agenda",
+    "alias": [
+      "Double agenda"
+    ],
+    "type": "keyword",
+    "cat": "reg-abilities",
+    "rule": "702.106f",
+    "core": false,
+    "desc": {
+      "de": "Conspiracy-Draft: wie Hintergedanke, aber du nennst heimlich zwei Kartennamen.",
+      "en": "Conspiracy draft: like hidden agenda, but you secretly name two cards."
+    },
+    "tip": null
+  },
+  {
+    "de": "Speise-Spielstein",
+    "en": "Food",
+    "alias": [
+      "Food",
+      "Speise",
+      "Nahrung"
+    ],
+    "type": "term",
+    "cat": "reg-tokens",
+    "rule": "111.10b",
+    "core": false,
+    "desc": {
+      "de": "Artefakt-Spielstein: {2}, {T}, opfere ihn: Du erhältst 3 Lebenspunkte.",
+      "en": "Artifact token: {2}, {T}, sacrifice it: You gain 3 life."
+    },
+    "tip": null,
+    "scry": "o:\"food token\""
+  },
+  {
+    "de": "Gold-Spielstein",
+    "en": "Gold",
+    "alias": [
+      "Gold"
+    ],
+    "type": "term",
+    "cat": "reg-tokens",
+    "rule": "111.10c",
+    "core": false,
+    "desc": {
+      "de": "Artefakt-Spielstein: Opfere ihn: Erzeuge ein Mana beliebiger Farbe (ohne Tappen – anders als Schatz).",
+      "en": "Artifact token: Sacrifice it: Add one mana of any color (no tapping — unlike Treasure)."
+    },
+    "tip": null,
+    "scry": "o:\"gold token\""
+  },
+  {
+    "de": "Fußgänger-Spielstein",
+    "en": "Walker",
+    "alias": [
+      "Walker"
+    ],
+    "type": "term",
+    "cat": "reg-tokens",
+    "rule": "111.10d",
+    "core": false,
+    "desc": {
+      "de": "2/2 schwarzer Zombie-Kreaturenspielstein namens Fußgänger (The Walking Dead).",
+      "en": "2/2 black Zombie creature token named Walker (The Walking Dead)."
+    },
+    "tip": null,
+    "scry": "o:\"named walker\""
+  },
+  {
+    "de": "Splitter-Spielstein",
+    "en": "Shard",
+    "alias": [
+      "Shard"
+    ],
+    "type": "term",
+    "cat": "reg-tokens",
+    "rule": "111.10e",
+    "core": false,
+    "desc": {
+      "de": "Verzauberungs-Spielstein: {2}, opfere ihn: Hellsicht 1, dann ziehe eine Karte.",
+      "en": "Enchantment token: {2}, sacrifice it: Scry 1, then draw a card."
+    },
+    "tip": null,
+    "scry": "o:\"shard token\""
+  },
+  {
+    "de": "Hinweis-Spielstein",
+    "en": "Clue",
+    "alias": [
+      "Clue"
+    ],
+    "type": "term",
+    "cat": "reg-tokens",
+    "rule": "111.10f",
+    "core": false,
+    "desc": {
+      "de": "Artefakt-Spielstein: {2}, opfere ihn: Ziehe eine Karte. Entsteht meist durch Nachforschungen anstellen.",
+      "en": "Artifact token: {2}, sacrifice it: Draw a card. Usually created by investigating."
+    },
+    "tip": null,
+    "scry": "o:\"clue token\""
+  },
+  {
+    "de": "Blut-Spielstein",
+    "en": "Blood",
+    "alias": [
+      "Blood",
+      "Blut"
+    ],
+    "type": "term",
+    "cat": "reg-tokens",
+    "rule": "111.10g",
+    "core": false,
+    "desc": {
+      "de": "Artefakt-Spielstein: {1}, {T}, wirf eine Karte ab, opfere ihn: Ziehe eine Karte.",
+      "en": "Artifact token: {1}, {T}, discard a card, sacrifice it: Draw a card."
+    },
+    "tip": null,
+    "scry": "o:\"blood token\""
+  },
+  {
+    "de": "Kraftstein-Spielstein",
+    "en": "Powerstone",
+    "alias": [
+      "Powerstone",
+      "Kraftstein"
+    ],
+    "type": "term",
+    "cat": "reg-tokens",
+    "rule": "111.10h",
+    "core": false,
+    "desc": {
+      "de": "Artefakt-Spielstein: {T}: Erzeuge {C}; dieses Mana darf nicht für Nicht-Artefakt-Zauber ausgegeben werden.",
+      "en": "Artifact token: {T}: Add {C}; this mana can’t be spent to cast nonartifact spells."
+    },
+    "tip": null,
+    "scry": "o:\"powerstone token\""
+  },
+  {
+    "de": "Inkubator-Spielstein",
+    "en": "Incubator",
+    "alias": [
+      "Incubator",
+      "Inkubator"
+    ],
+    "type": "term",
+    "cat": "reg-tokens",
+    "rule": "111.10i",
+    "core": false,
+    "desc": {
+      "de": "Doppelseitiger Artefakt-Spielstein: Für {2} transformiert er zu einer phyrexianischen Artefaktkreatur (0/0 mit seinen +1/+1-Marken).",
+      "en": "Double-faced artifact token: for {2} it transforms into a Phyrexian artifact creature (0/0 with its +1/+1 counters)."
+    },
+    "tip": null,
+    "scry": "o:\"incubator token\""
+  },
+  {
+    "de": "Rolle",
+    "en": "Role",
+    "alias": [
+      "Rollen"
+    ],
+    "type": "term",
+    "cat": "reg-tokens",
+    "rule": "111.10j",
+    "core": false,
+    "desc": {
+      "de": "Aura-Spielsteine, die eine Kreatur verzaubern: Verflucht, Monster, Königlich, Magier, Tugendhaft, Böse und Junger Held. Eine Kreatur kann von jedem Spieler nur eine Rolle haben – eine neue ersetzt die alte.",
+      "en": "Aura tokens that enchant a creature: Cursed, Monster, Royal, Sorcerer, Virtuous, Wicked and Young Hero. A creature can have only one Role from each player — a new one replaces the old."
+    },
+    "tip": null,
+    "scry": "o:\"role token\""
+  },
+  {
+    "de": "Lageplan-Spielstein",
+    "en": "Map",
+    "alias": [
+      "Map",
+      "Lageplan"
+    ],
+    "type": "term",
+    "cat": "reg-tokens",
+    "rule": "111.10s",
+    "core": false,
+    "desc": {
+      "de": "Artefakt-Spielstein: {1}, {T}, opfere ihn: Eine deiner Kreaturen erkundet (nur zu Hexerei-Zeiten).",
+      "en": "Artifact token: {1}, {T}, sacrifice it: Target creature you control explores (sorcery speed)."
+    },
+    "tip": null,
+    "scry": "o:\"map token\""
+  },
+  {
+    "de": "Altmetall-Spielstein",
+    "en": "Junk",
+    "alias": [
+      "Junk",
+      "Altmetall"
+    ],
+    "type": "term",
+    "cat": "reg-tokens",
+    "rule": "111.10t",
+    "core": false,
+    "desc": {
+      "de": "Artefakt-Spielstein: {T}, opfere ihn: Schicke die oberste Karte deiner Bibliothek ins Exil; du darfst sie in diesem Zug spielen (nur zu Hexerei-Zeiten).",
+      "en": "Artifact token: {T}, sacrifice it: Exile the top card of your library; you may play it this turn (sorcery speed)."
+    },
+    "tip": null,
+    "scry": "o:\"junk token\""
+  },
+  {
+    "de": "Lander-Spielstein",
+    "en": "Lander",
+    "alias": [
+      "Lander"
+    ],
+    "type": "term",
+    "cat": "reg-tokens",
+    "rule": "111.10u",
+    "core": false,
+    "desc": {
+      "de": "Artefakt-Spielstein: {2}, {T}, opfere ihn: Suche ein Standardland und bringe es getappt ins Spiel.",
+      "en": "Artifact token: {2}, {T}, sacrifice it: Search for a basic land and put it onto the battlefield tapped."
+    },
+    "tip": null,
+    "scry": "o:\"lander token\""
+  },
+  {
+    "de": "Mutagen-Spielstein",
+    "en": "Mutagen",
+    "alias": [
+      "Mutagen"
+    ],
+    "type": "term",
+    "cat": "reg-tokens",
+    "rule": "111.10v",
+    "core": false,
+    "desc": {
+      "de": "Artefakt-Spielstein: {1}, {T}, opfere ihn: Lege eine +1/+1-Marke auf eine Kreatur (nur zu Hexerei-Zeiten).",
+      "en": "Artifact token: {1}, {T}, sacrifice it: Put a +1/+1 counter on a creature (sorcery speed)."
+    },
+    "tip": null,
+    "scry": "o:\"mutagen token\""
+  },
+  {
+    "de": "Vibranium-Spielstein",
+    "en": "Vibranium",
+    "alias": [
+      "Vibranium"
+    ],
+    "type": "term",
+    "cat": "reg-tokens",
+    "rule": "111.10w",
+    "core": false,
+    "desc": {
+      "de": "Unzerstörbarer Artefakt-Spielstein: {T}: Erzeuge {C}; dieses Mana darf nicht für Nicht-Artefakt-Zauber ausgegeben werden.",
+      "en": "Indestructible artifact token: {T}: Add {C}; this mana can’t be spent to cast nonartifact spells."
+    },
+    "tip": null,
+    "scry": "o:\"vibranium token\""
+  },
+  {
+    "de": "Kernholz-Spielstein",
+    "en": "Heartwood",
+    "alias": [
+      "Heartwood",
+      "Kernholz"
+    ],
+    "type": "term",
+    "cat": "reg-tokens",
+    "rule": "111.10x",
+    "core": false,
+    "desc": {
+      "de": "Rot-grüner Artefakt-Spielstein: {T}: Erzeuge {R} oder {G}.",
+      "en": "Red and green artifact token: {T}: Add {R} or {G}."
+    },
+    "tip": null,
+    "scry": "o:\"heartwood token\""
+  },
+  {
+    "de": "Monarch",
+    "en": "Monarch",
+    "alias": [
+      "Der Monarch"
+    ],
+    "type": "term",
+    "cat": "reg-designations",
+    "rule": "726",
+    "core": false,
+    "desc": {
+      "de": "Ein Spieler kann Monarch werden: Er zieht am Ende seines Zuges eine zusätzliche Karte. Fügt eine Kreatur ihm Kampfschaden zu, wird ihr Beherrscher zum Monarch.",
+      "en": "A player can become the monarch: they draw an extra card at their end step. If a creature deals combat damage to them, its controller becomes the monarch."
+    },
+    "tip": null,
+    "scry": "o:\"the monarch\""
+  },
+  {
+    "de": "Initiative",
+    "en": "Initiative",
+    "alias": [
+      "Die Initiative"
+    ],
+    "type": "term",
+    "cat": "reg-designations",
+    "rule": "727",
+    "core": false,
+    "desc": {
+      "de": "Wer die Initiative übernimmt, betritt das Gewölbe „Unterstadt“ und geht in jeder Versorgung einen Raum weiter. Fügt eine Kreatur ihm Kampfschaden zu, übernimmt ihr Beherrscher die Initiative.",
+      "en": "Taking the initiative ventures into the Undercity dungeon and advances a room every upkeep. If a creature deals combat damage to that player, its controller takes the initiative."
+    },
+    "tip": null,
+    "scry": "o:\"the initiative\""
+  },
+  {
+    "de": "Segen der Stadt",
+    "en": "City’s Blessing",
+    "alias": [
+      "City's blessing",
+      "Citys Blessing"
+    ],
+    "type": "term",
+    "cat": "reg-designations",
+    "rule": "702.131",
+    "core": false,
+    "desc": {
+      "de": "Dauerhafte Bezeichnung, die du durch Aufstieg mit zehn oder mehr bleibenden Karten erhältst; manche Karten werden dadurch stärker.",
+      "en": "Permanent designation you get via ascend with ten or more permanents; some cards get stronger with it."
+    },
+    "tip": null,
+    "scry": "keyword:\"ascend\""
+  },
+  {
+    "de": "Energiemarke",
+    "en": "Energy counter",
+    "alias": [
+      "Energie"
+    ],
+    "type": "term",
+    "cat": "reg-designations",
+    "rule": "107.14",
+    "core": false,
+    "desc": {
+      "de": "Spieler sammeln Energie ({E}) und geben sie für Effekte aus. Energie ist eine Marke auf dem Spieler, nicht auf einer Karte.",
+      "en": "Players collect energy ({E}) and spend it on effects. Energy is a counter on the player, not on a card."
+    },
+    "tip": null,
+    "scry": "o:\"{E}\""
+  },
+  {
+    "de": "Verstrahlungsmarke",
+    "en": "Rad counter",
+    "alias": [
+      "Rad"
+    ],
+    "type": "term",
+    "cat": "reg-designations",
+    "rule": "729",
+    "core": false,
+    "desc": {
+      "de": "Marke auf einem Spieler (Fallout): Zu Beginn seiner ersten Hauptphase millt er so viele Karten, wie er Marken hat, verliert für jede Nichtland-Karte 1 Lebenspunkt und entfernt dafür eine Marke.",
+      "en": "Counter on a player (Fallout): at their first main phase they mill that many cards, lose 1 life and remove a rad counter for each nonland card milled."
+    },
+    "tip": null,
+    "scry": "o:\"rad counter\""
+  },
+  {
+    "de": "Erfahrungsmarke",
+    "en": "Experience counter",
+    "alias": [
+      "Experience"
+    ],
+    "type": "term",
+    "cat": "reg-designations",
+    "rule": "122",
+    "core": false,
+    "desc": {
+      "de": "Marke auf einem Spieler, die nicht verfällt; Karten belohnen dich nach der Zahl deiner Erfahrungsmarken.",
+      "en": "Counter on a player that never goes away; cards reward you based on how many you have."
+    },
+    "tip": null,
+    "scry": "o:\"experience counter\""
+  },
+  {
+    "de": "Schildmarke",
+    "en": "Shield counter",
+    "alias": [
+      "Shield"
+    ],
+    "type": "term",
+    "cat": "reg-designations",
+    "rule": "122.1c",
+    "core": false,
+    "desc": {
+      "de": "Würde die bleibende Karte zerstört werden oder Schaden erhalten, wird stattdessen die Schildmarke entfernt.",
+      "en": "If the permanent would be destroyed or dealt damage, remove a shield counter instead."
+    },
+    "tip": null,
+    "scry": "o:\"shield counter\""
+  },
+  {
+    "de": "Betäubungsmarke",
+    "en": "Stun counter",
+    "alias": [
+      "Stun"
+    ],
+    "type": "term",
+    "cat": "reg-designations",
+    "rule": "122.1d",
+    "core": false,
+    "desc": {
+      "de": "Würde die bleibende Karte enttappt werden, wird stattdessen eine Betäubungsmarke entfernt.",
+      "en": "If the permanent would become untapped, remove a stun counter instead."
+    },
+    "tip": null,
+    "scry": "o:\"stun counter\""
+  },
+  {
+    "de": "Endgültigkeitsmarke",
+    "en": "Finality counter",
+    "alias": [
+      "Finality"
+    ],
+    "type": "term",
+    "cat": "reg-designations",
+    "rule": "122.1h",
+    "core": false,
+    "desc": {
+      "de": "Würde die bleibende Karte auf einen Friedhof gelegt werden, wird sie stattdessen ins Exil geschickt.",
+      "en": "If the permanent would be put into a graveyard, exile it instead."
+    },
+    "tip": null,
+    "scry": "o:\"finality counter\""
+  },
+  {
+    "de": "Schlüsselwortmarke",
+    "en": "Keyword counter",
+    "alias": [
+      "Keyword counters"
+    ],
+    "type": "term",
+    "cat": "reg-designations",
+    "rule": "122.1b",
+    "core": false,
+    "desc": {
+      "de": "Marke mit einem Schlüsselwort (z. B. Flugfähigkeit, Todesberührung); die Karte hat das Schlüsselwort, solange die Marke darauf liegt.",
+      "en": "Counter naming a keyword (e.g. flying, deathtouch); the permanent has that keyword while the counter is on it."
+    },
+    "tip": null
+  },
+  {
+    "de": "Verteidigungsmarke",
+    "en": "Defense counter",
+    "alias": [
+      "Defense"
+    ],
+    "type": "term",
+    "cat": "reg-designations",
+    "rule": "122.1g",
+    "core": false,
+    "desc": {
+      "de": "Zeigt die Verteidigung einer Schlacht; Schaden entfernt Marken, bei 0 ist die Schlacht besiegt.",
+      "en": "Shows a battle’s defense; damage removes counters, at 0 the battle is defeated."
+    },
+    "tip": null
+  },
+  {
+    "de": "Feinschliffmarke",
+    "en": "Hone counter",
+    "alias": [
+      "Hone"
+    ],
+    "type": "term",
+    "cat": "reg-designations",
+    "rule": "122.1j",
+    "core": false,
+    "desc": {
+      "de": "Eine Feinschliffmarke auf einer Ausrüstung gibt der ausgerüsteten Kreatur +1/+0.",
+      "en": "A hone counter on an Equipment gives the equipped creature +1/+0."
+    },
+    "tip": null
+  },
+  {
+    "de": "Abenteurer-Karte",
+    "en": "Adventurer card",
+    "alias": [
+      "Adventure",
+      "Abenteuer"
+    ],
+    "type": "term",
+    "cat": "reg-designations",
+    "rule": "716",
+    "core": false,
+    "desc": {
+      "de": "Karte mit eingebettetem Abenteuer-Zauber: Wirkst du das Abenteuer, kommt die Karte ins Exil und du darfst später die Kreatur (oder bleibende Karte) daraus wirken.",
+      "en": "Card with an inset Adventure spell: cast the Adventure, the card goes to exile, and later you may cast the creature (or permanent) from there."
+    },
+    "tip": null,
+    "scry": "is:adventure"
+  },
+  {
+    "de": "Omenkarte",
+    "en": "Omen card",
+    "alias": [
+      "Omen"
+    ],
+    "type": "term",
+    "cat": "reg-designations",
+    "rule": "721",
+    "core": false,
+    "desc": {
+      "de": "Karte mit eingebettetem Omen-Zauber: Wirkst du das Omen, wird die Karte danach in deine Bibliothek gemischt statt auf den Friedhof gelegt.",
+      "en": "Card with an inset Omen spell: after you cast the Omen, the card is shuffled into your library instead of going to the graveyard."
+    },
+    "tip": null,
+    "scry": null
+  },
+  {
+    "de": "Vorbereitet-Karte",
+    "en": "Preparation card",
+    "alias": [
+      "Prepared",
+      "Vorbereitet",
+      "Prepare"
+    ],
+    "type": "term",
+    "cat": "reg-designations",
+    "rule": "723",
+    "core": false,
+    "desc": {
+      "de": "Kreatur mit eingebettetem Vorbereitet-Zauber. Wird sie „vorbereitet“, entsteht eine Kopie dieses Zaubers im Exil, die du wirken darfst.",
+      "en": "Creature with an inset prepare spell. When it becomes prepared, a copy of that spell is created in exile that you may cast."
+    },
+    "tip": null,
+    "scry": "o:\"prepared\""
+  },
+  {
+    "de": "Klassenkarte",
+    "en": "Class card",
+    "alias": [
+      "Class",
+      "Klasse"
+    ],
+    "type": "term",
+    "cat": "reg-designations",
+    "rule": "717",
+    "core": false,
+    "desc": {
+      "de": "Verzauberung mit Stufen: Zahle (zu Hexerei-Zeiten) für die nächste Stufe und schalte neue Fähigkeiten frei.",
+      "en": "Enchantment with levels: pay (sorcery speed) to gain the next level and unlock new abilities."
+    },
+    "tip": null,
+    "scry": "t:class"
+  },
+  {
+    "de": "Sage",
+    "en": "Saga",
+    "alias": [],
+    "type": "term",
+    "cat": "reg-designations",
+    "rule": "715",
+    "core": false,
+    "desc": {
+      "de": "Verzauberung mit Kapiteln: Sie erhält jede erste Hauptphase eine Kunde-Marke, jedes Kapitel löst einmal aus; nach dem letzten wird sie geopfert.",
+      "en": "Enchantment with chapters: it gets a lore counter each first main phase, each chapter triggers once; after the last it’s sacrificed."
+    },
+    "tip": null,
+    "scry": "t:saga"
+  },
+  {
+    "de": "Raum",
+    "en": "Room",
+    "alias": [],
+    "type": "term",
+    "cat": "reg-designations",
+    "rule": "709.5",
+    "core": false,
+    "desc": {
+      "de": "Verzauberung mit zwei Türen (Duskmourn): Du wirkst eine Tür und kannst die andere später für ihre Kosten aufschließen.",
+      "en": "Enchantment with two doors (Duskmourn): you cast one door and can unlock the other later for its cost."
+    },
+    "tip": null,
+    "scry": "t:room"
   }
 ];

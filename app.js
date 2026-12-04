@@ -485,6 +485,7 @@
 
   // Scryfall-Suche für „Karten mit diesem Begriff“ (Schlüsselwörter/-aktionen über keyword:, Fähigkeitswörter über den Kartentext)
   function scryQuery(kw) {
+    if (kw.scry !== undefined) return kw.scry || ""; // eigene Suche aus keywords.js (null = keine)
     if (kw.type === "term") return "";
     if (/^(Tap and Untap|∞ \(Infinity\)|Doctor's companion)$/.test(kw.en)) return "";
     if (kw.type === "abilityword") return `o:"${kw.en.toLowerCase()} —"`;

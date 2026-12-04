@@ -14,7 +14,7 @@ Zweisprachiger (DE/EN) Lernleitfaden für Magic: The Gathering — Grundlagen, Z
 | `app.js` | Rendering, Sprachumschalter, Lexikon-Suche, Deck-Planer |
 | `magic.js` | Seiten-Tabs, Glut-Hintergrund, Zauberkreis, Scryfall-Kartenregister, Schaukasten |
 | `data.js` | UI-Texte (`UI_STRINGS`, DE/EN), Farben, Kartentypen, Zugphasen, Commander-Daten, Tipps |
-| `keywords.js` | Lexikon: alle 195 Schlüsselwortfähigkeiten, 71 Schlüsselwortaktionen, 66 Fähigkeitswörter (CR 6. Nov. 2026) + Regelbegriffe |
+| `keywords.js` | Lexikon: alle 195 Schlüsselwortfähigkeiten, 71 Schlüsselwortaktionen, 66 Fähigkeitswörter (CR 6. Nov. 2026) + Varianten, vordefinierte Spielsteine, Marken, Bezeichnungen, Kartenarten, Anekdotenelemente |
 | `og-image.jpg` | Vorschaubild für geteilte Links (1200×630) |
 | `styles.css` | Basis-Layout und Komponenten im Rot-Schwarz-Theme |
 | `theme.css` | Schrift, Tabs, Schaukasten, Kartenregister, Atmosphäre (liegt über `styles.css`) |
@@ -27,9 +27,9 @@ Zweisprachiger (DE/EN) Lernleitfaden für Magic: The Gathering — Grundlagen, Z
 2. `node tools/sync-static.js` — aktualisiert die statischen Texte in `index.html`.
 3. `node tests/check.js` — muss grün sein.
 
-Neues Schlüsselwort: Eintrag in `keywords.js` mit `de`, `en`, `alias` (umgangssprachliche Namen, die die Suche finden soll), `type` (`keyword` | `action` | `term` | `abilityword`), `cat`, `rule` (Regelnummer), `core` (`true` = Grundwissen mit Praxis-Tipp in `tip`, `false` = Register-Eintrag mit `tip: null`), `desc`.
+Neues Schlüsselwort: Eintrag in `keywords.js` mit `de`, `en`, `alias` (umgangssprachliche Namen, die die Suche finden soll), `type` (`keyword` | `action` | `term` | `abilityword`), `cat`, `rule` (Regelnummer), `core` (`true` = Grundwissen mit Praxis-Tipp in `tip`, `false` = Register-Eintrag mit `tip: null`), `desc`. Optional: `scry` (eigene Scryfall-Suche für „Karten mit diesem Begriff“, `null` = keine) und `inCR: false` (Fähigkeitswort, das auf Karten steht, aber in 207.2c fehlt – z. B. „Verdorben“).
 
-Bei neuen Magic-Sets: Comprehensive Rules (TXT bei Wizards) mit `keywords.js` abgleichen. `tests/check.js` prüft die Anzahl (195/71/66) und schlägt an, wenn sie nicht mehr passt — Zahlen dort und im Text `sec3Note` dann mitziehen.
+Bei neuen Magic-Sets: Comprehensive Rules (TXT bei Wizards) mit `keywords.js` abgleichen – auch 111.10 (Spielsteine), 122.1 (Marken) und Kapitel 7 (Bezeichnungen, Kartenarten). Anekdotenelemente (207.2d, z. B. „Meister-Ruf“) stehen in keiner Regel-Liste; sie tauchen nur im `keywords`-Feld einzelner Karten bei Scryfall auf. `tests/check.js` prüft die Anzahl (195/71/66) und schlägt an, wenn sie nicht mehr passt — Zahlen dort und im Text `sec3Note` dann mitziehen.
 
 ## Quellen und Stand
 

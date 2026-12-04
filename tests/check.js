@@ -78,11 +78,14 @@ const ok = (msg) => console.log("✓ " + msg);
       for (const l of ["de", "en"]) if (!k.tip || !k.tip[l] || k.tip[l].length < 10) fail(`${id}: Praxis-Tipp ${l} fehlt (Grundwissen)`);
     } else {
       if (k.tip !== null) fail(`${id}: Register-Eintrag sollte tip: null haben`);
-      if (!/^(70[12]\.\d+|207\.2c)$/.test(k.rule || "")) fail(`${id}: Register-Eintrag ohne gültige Regelnummer`);
+      if (!/^\d{3}(\.\d+[a-z]?)?$/.test(k.rule || "")) fail(`${id}: Register-Eintrag ohne gültige Regelnummer`);
+      if (k.type === "abilityword" && k.rule !== "207.2c") fail(`${id}: Fähigkeitswort mit Regel ${k.rule} statt 207.2c`);
     }
     if (!D.KEYWORD_CATEGORIES[k.cat]) fail(`${id}: unbekannte Kategorie ${k.cat}`);
     if (!types.has(k.type)) fail(`${id}: unbekannter Typ ${k.type}`);
     if (!Array.isArray(k.alias)) fail(`${id}: alias muss ein Array sein`);
+    if ("scry" in k && k.scry !== null && (typeof k.scry !== "string" || !k.scry.trim())) fail(`${id}: scry muss eine Suche oder null sein`);
+    if ("inCR" in k && k.inCR !== false) fail(`${id}: inCR nur als false setzen`);
     const key = k.en.toLowerCase();
     if (seen.has(key)) fail(`${id}: doppelter Eintrag`);
     seen.add(key);
@@ -91,14 +94,16 @@ const ok = (msg) => console.log("✓ " + msg);
   for (const c of order) if (!D.KEYWORD_CATEGORIES[c]) fail(`Kategorie-Reihenfolge enthält unbekannte ${c}`);
   for (const c of Object.keys(D.KEYWORD_CATEGORIES)) if (!order.includes(c)) fail(`Kategorie ${c} fehlt in der Reihenfolge`);
   // Vollständigkeit gegen die Comprehensive Rules (6. Nov. 2026): 195 Fähigkeiten, 71 Aktionen, 66 Fähigkeitswörter
-  const rules = new Set(D.KEYWORDS.filter((k) => k.rule && k.rule !== "207.2c").map((k) => k.rule));
+  // Gezählt werden nur Hauptregeln (702.37, nicht Varianten wie 702.37b Megamorph); Fähigkeitswörter ohne inCR:false.
+  const rules = new Set(D.KEYWORDS.map((k) => k.rule).filter((r) => /^70[12]\.\d+$/.test(r || "")));
   const kw702 = [...rules].filter((r) => r.startsWith("702.")).length;
   const kw701 = [...rules].filter((r) => r.startsWith("701.")).length;
-  const aw = D.KEYWORDS.filter((k) => k.type === "abilityword").length;
+  const aw = D.KEYWORDS.filter((k) => k.type === "abilityword" && k.inCR !== false).length;
   if (kw702 !== 195) fail(`Schlüsselwortfähigkeiten: ${kw702} statt 195`);
   if (kw701 !== 71) fail(`Schlüsselwortaktionen: ${kw701} statt 71`);
   if (aw !== 66) fail(`Fähigkeitswörter: ${aw} statt 66`);
   if (!D.KEYWORDS.some((k) => k.en === "Populate" && k.de === "Bevölkern")) fail("Populate/Bevölkern fehlt");
+  if (!D.KEYWORDS.some((k) => k.en === "Grand Summon" && k.de === "Meister-Ruf")) fail("Grand Summon/Meister-Ruf fehlt");
   if (failures === before) ok(`Keywords: ${D.KEYWORDS.length} Einträge vollständig – 195 Fähigkeiten, 71 Aktionen, 66 Fähigkeitswörter laut CR`);
 }
 
